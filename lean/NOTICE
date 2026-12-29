@@ -1,0 +1,20 @@
+Third-Party Attribution and License Notice
+
+All new Lean files, scripts, and documentation in this directory are
+Copyright (C) Dave Goel 2026--now. All rights reserved. See LICENSE at the
+repository root (or the applicable repository license).
+
+Adapted third-party material:
+
+- CubeIllumination/Sec4Planar.lean
+  The gap-angle / apex-criterion proof of Levi's 1955 planar illumination
+  theorem (that every non-parallelogram planar convex body is illuminated by
+  3 directions) was adapted for `Fin 2 → ℝ` and integrated with the local
+  `IsConvexBody` / `illuminationNumber` / `IsParallelotope` API from
+  `proofs/wpc_illumination_conjecture_R1_H1.lean` in Following the Light:
+    https://github.com/metavert-io/following-the-light
+    Copyright (c) 2026 Metavert LLC (credit: @jonradoff)
+    Licensed under the MIT License (full text in third_party/MIT-Metavert.txt).
+  The planar lower bound (`3 ≤ I(Q)`), parallelotope characterization in
+  `Fin 2 → ℝ`, and `OrdinaryHadwiger` wrapper in `CubeIllumination/Sec4Planar.lean`
+  were written for this work.
