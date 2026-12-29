@@ -1,0 +1,1709 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={Every Anti-Blocking Convex Body Satisfies Hadwiger's (1957) Illumination Conjecture},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\relint}{\operatorname{relint}}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\intr}{\operatorname{int}}
+\newcommand{\bd}{\partial}
+\setlist[enumerate,1]{label=\textup{(\arabic*)}}
+
+\title[Illumination of anti-blocking bodies and combinatorial cubes]{Every Anti-Blocking Convex Body Satisfies Hadwiger's (1957) Illumination Conjecture}
+\author{Dave Goel}
+\subjclass[2020]{Primary 52A20; Secondary 52B11, 52C17, 05C69}
+\keywords{Hadwiger illumination conjecture, illumination number, anti-blocking bodies, combinatorial cubes, projections of convex bodies, zonotopes, parallelotopes}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25766531}{December 29, 2026, 19:40 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/STJXW.GXHGD}{mathpreprints.org/STJXW.GXHGD}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Hadwiger's illumination conjecture says that the boundary of every convex body in $\mathbb{R}^d$ can be illuminated by at most $2^d$ directions, and that only parallelotopes need all $2^d$. We prove it, in every dimension, for all anti-blocking convex bodies. These are the convex bodies in the nonnegative orthant that contain with each point $x$ every point $y$ with $0\le y\le x$. They need not be polytopes. Scale such a body so that it lies in the unit cube and touches all its facets. If it is not the whole cube, then at most $2^d-2^{d-k}$ directions are needed, where $k$ is the least number of ones in a cube vertex outside the body, and this bound is sharp. We also reduce the illumination of anti-blocking bodies to a covering condition on sets of coordinates, and we determine when the cube vertices in the body alone fix the illumination number. The second subject is combinatorial cubes, that is, polytopes with the face lattice of a cube. They have $2^d$ vertices, and for them the conjecture is known. We prove that there are gaps below $2^d$: a combinatorial cube that needs more than $2^{d-1}$ directions needs exactly $2^{d-1}+2^j$ for some $j$ with $0\le j\le d-1$. All these values occur, and we classify the combinatorial cubes that attain them by means of directed graphs. Finally, under conditions on the normal vectors or on the fibers, we bound the illumination number of a convex body in terms of that of a projection, and we deduce the conjecture for the body, with its equality case, from the conjecture for bodies of lower dimension. It follows that if the conjecture fails for some polytope, then every such polytope of least dimension stays bounded when any one of its facet inequalities is deleted. The conjecture for all convex bodies remains open.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/STJXW.GXHGD}{mathpreprints.org/STJXW.GXHGD} and \href{https://github.com/david44hello/paper_hadwiger_illumination_anti_blocking/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-29, 19:40 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25766531}{doi:10.5281/zenodo.25766531} (latest \href{https://doi.org/10.5281/zenodo.25766530}{25766530}) \textperiodcentered{} \href{https://github.com/david44hello/paper_hadwiger_illumination_anti_blocking/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{\raggedright \mathchardef\UrlBigBreakPenalty=10000 \renewcommand{\UrlFont}{\ttfamily\scriptsize}Lean source link (when available): \url{https://github.com/david44hello/paper_hadwiger_illumination_anti_blocking/tree/main/lean}}
+\setcounter{footnote}{2}
+
+\section{Introduction and main results}\label{sec:intro}
+
+A convex body is a compact convex set with nonempty interior. Hadwiger's
+illumination conjecture says that the boundary of every convex body in $\R^d$
+can be illuminated by at most $2^d$ directions, and that only parallelotopes
+need all $2^d$. Hadwiger \cite{H} asked the question in 1957 for coverings by
+translates of the interior, Gohberg and Markus \cite{GM} stated the conjecture
+for coverings by smaller homothetic copies, and Boltyanski \cite{Bo} proved
+that the least number of such copies equals the number of directions. Levi
+\cite{L} settled the plane, and Aiger, Har-Peled and \v{Z}u\v{z}i\'c \cite{AHZ}
+proved the bound $8$ in dimension three. In every dimension Gorodzha \cite{Go}
+proved the sharp bound $2^d$, with its equality case, for fractional
+illumination, and Korsky \cite{Ko} proved the bound $Cd\,2^d$ with an absolute
+constant $C$.
+
+The cube is the extreme case of the conjecture. We ask how many directions are
+needed for bodies that share its corner at the origin or its face lattice, and for bodies
+with a projection that satisfies the conjecture. First, an anti-blocking body is a convex body in the nonnegative
+orthant that contains with each point $x$ every point $y$ with $0\le y\le x$. We prove
+the conjecture for all these bodies, with bounds that depend on the vertices of the cube
+that are missing in the body (Theorem~\ref{thm:antiblocking}). Second, a
+polytope with the face lattice of a cube has $2^d$ vertices, and one direction for each
+vertex is enough. If it needs all $2^d$, then no direction illuminates two vertices, and
+it is a parallelotope by a theorem of Danzer and Gr\"unbaum \cite{DG}. Schejter
+\cite[Corollary~2]{S} proves this more generally for all polytopes with at most $2^d+1$
+vertices. So the conjecture is known for these polytopes, and the question is which
+smaller numbers occur. For $d\ge2$ we find all illumination numbers above $2^{d-1}$
+(Theorem~\ref{thm:cubes} and Table~\ref{tab:cubes}). They are exactly the $d$ numbers $2^{d-1}+2^j$ with
+$0\le j\le d-1$. For example, no illumination number of such a polytope lies strictly
+between $3\cdot2^{d-2}$ and $2^d$. Third, under conditions on the normal vectors or on the fibers, we
+bound the illumination number of a convex body in terms of that of a projection (Theorems~\ref{thm:lifting}, \ref{thm:binary-fibers}
+and~\ref{thm:varying-fibers}).
+
+Let $K\subset\R^d$ ($d\ge 1$) be a convex body with interior $U=\intr(K)$. A nonzero
+vector $v\in\R^d$ \emph{illuminates} (or \emph{serves}) a boundary
+point $x\in\bd K$ if $x+\varepsilon v\in U$ for some $\varepsilon>0$;
+by convexity of $K$, this holds for all sufficiently small
+$\varepsilon>0$. An interior point $x\in U$ is regarded as served by
+every vector. A finite set $\mathcal{D}\subset\R^d\setminus\{0\}$
+\emph{illuminates} $K$ if every $x\in\bd K$ is served by at least one
+$v\in \mathcal{D}$ (we also call such a $v$ a \emph{light}), and the \emph{illumination number} $I(K)$ is the least
+cardinality of such a set. By compactness of $\bd K$, $I(K)$ is
+finite. It is also affine-invariant. We refer to the bound
+$I(K)\le 2^d$, with equality precisely when $K$ is a parallelotope, as
+the \emph{ordinary Hadwiger assertion} for $K$.
+
+For $x\in K$, write
+\[
+  N_K(x) = \{\ell\in(\R^d)^* : \ell(x)=\max_{y\in K}\ell(y)\}
+\]
+for the closed convex cone of outward supporting linear functionals at
+$x$, including the zero functional. By convex separation of the open
+ray $\{x+\varepsilon v : \varepsilon>0\}$ from $U$, a nonzero vector
+$v\in\R^d$ serves $x\in\bd K$ if and only if $\ell(v)<0$ for every
+nonzero $\ell\in N_K(x)$. When $K$ is a polytope, every boundary point
+$x\in\bd K$ lies in the relative interior of a unique minimal face
+$G$ of $K$; if $v$ illuminates any vertex $w$ of $G$, then writing
+$x=\alpha w+(1-\alpha)y$ with $\alpha\in(0,1]$ and $y\in G$ gives
+$x+\alpha\varepsilon v=\alpha(w+\varepsilon v)+(1-\alpha)y\in U$, so
+$v$ illuminates $x$ as well. Hence a finite list of directions
+illuminates a polytope if and only if it illuminates every vertex.
+
+We prove five theorems. The first two determine or bound illumination numbers,
+for combinatorial cubes and for anti-blocking bodies. The other three pass from a
+projection of a convex body to the body itself.
+
+\subsection{Combinatorial cubes}
+
+Let $P\subset\R^d$ ($d\ge 2$) be a real $d$-polytope whose face lattice
+is isomorphic to that of the $d$-cube $[0,1]^d$ (a
+\emph{combinatorial $d$-cube}), and write $D=2^d$.
+
+\begin{theorem}[Combinatorial cubes above $2^{d-1}$]
+\label{thm:cubes}
+Let $P\subset\R^d$ ($d\ge 2$) be a combinatorial $d$-cube and set
+$D=2^d$. If $I(P)>D/2$, then $P$ admits an affine description
+\begin{equation}
+  x_i \ge 0, \qquad x_i + \sum_{j\ne i} c_{ij} x_j \le 1,
+  \qquad c_{ij}\ge 0 \qquad (1\le i\le d),
+  \label{eq:cube-normal}
+\end{equation}
+in which the two displayed facets for each index $i$ are opposite
+facets of the combinatorial cube. Form the directed graph on
+$\{1,\dots,d\}$ with an arrow $i\to j$ whenever $c_{ij}>0$, call two
+indices adjacent if at least one arrow joins them, and disregard
+isolated vertices. Then the nontrivial connected components of this
+graph form one of the four configurations in Table~\ref{tab:cubes},
+with the exact values of $I(P)/D$ shown there. Conversely, if $P$ has a
+description~\eqref{eq:cube-normal} with opposite facets for each $i$ and a graph of a
+type in Table~\ref{tab:cubes}, then $I(P)>D/2$, and every
+entry in the table is realized; if no
+description~\eqref{eq:cube-normal} with opposite facets for each $i$ exists, or if there is one
+whose graph falls outside Table~\ref{tab:cubes}, then $I(P)\le D/2$.
+
+Hence the illumination numbers above $D/2$ of combinatorial $d$-cubes are
+exactly the numbers $2^{d-1}+2^j$ with $0\le j\le d-1$. Apart from parallelotopes
+($I(P)=D$), the largest
+illumination number of a combinatorial $d$-cube is $3D/4$, attained
+precisely by the affine images of $Q_2\times[0,1]^{d-2}$, where $Q_2$ is a
+quadrilateral that is not a parallelogram, and the next largest value is
+$5D/8$ for every $d\ge 3$.
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Nontrivial components of the graph of~\eqref{eq:cube-normal} & $I(P)/D$ & $I(P)$ \\
+\midrule
+None ($P$ is a parallelotope) & $1$ & $2^d$ \\
+One star with $s$ leaves, $1\le s\le d-1$ (any arrow directions, also both) &
+  $\frac{1}{2}+\frac{1}{2^{s+1}}$ & $2^{d-1}+2^{d-1-s}$ \\
+One triangle with exactly the three arrows of a directed cycle ($d\ge3$) & $\frac{5}{8}$ & $2^{d-1}+2^{d-3}$ \\
+Two disjoint edges (any arrow directions, also both; $d\ge4$) & $\frac{9}{16}$ & $2^{d-1}+2^{d-4}$ \\
+\bottomrule
+\end{tabular}
+\caption{Complete classification of combinatorial $d$-cubes with $I(P)>2^{d-1}$.}
+\label{tab:cubes}
+\end{table}
+
+\subsection{Anti-blocking bodies}
+
+Call a convex body $K\subset\R_{\ge 0}^d$ ($d\ge 1$)
+\emph{anti-blocking} if it is coordinatewise downward closed:
+$0\le y\le x$ and $x\in K$ imply $y\in K$. After positive diagonal
+scaling (which preserves $I(K)$), we may assume that an anti-blocking body is
+\emph{normalized}, that is, $\max_{x\in K} x_i = 1$ for every
+$i\in[d]=\{1,\dots,d\}$; thus $K$ contains all standard basis vectors
+$e_1,\dots,e_d$ and lies in $[0,1]^d$. For $S\subseteq[d]$, write
+$1_S\in\{0,1\}^d$ for its indicator vector, which we call a \emph{binary corner}, call $S$ \emph{present} if
+$1_S\in K$ and \emph{missing} otherwise, let
+$C=\{S\subseteq[d] : 1_S\in K\}$ be the downward-closed family of
+present sets, and let $H$ be the antichain of inclusion-minimal
+missing sets. Set $D=2^d$.
+
+\begin{theorem}[Anti-blocking bodies and binary corners]
+\label{thm:antiblocking}
+Let $K\subset[0,1]^d$ be a normalized anti-blocking convex body (not
+necessarily polyhedral or smooth), with present binary corners $C$ and
+minimal missing sets $H$.
+\begin{enumerate}
+\item If $H=\emptyset$, then $K=[0,1]^d$ and $I(K)=D$. Otherwise let
+  $k=\min_{A\in H}|A|\ge 2$. Then
+  \[
+    |C| \le I(K) \le D - 2^{d-k},
+  \]
+  with equality in the upper bound if and only if $|H|=1$; every
+  $2\le k\le d$ is realized. Moreover, $I(K)\le\lfloor(D+|C|)/2\rfloor$.
+\item If $H$ contains at least two pairs, then $I(K)\le 5D/8$, which
+  is sharp for every $d\ge 3$.
+\item If for every $A\in H$ there exists $i\in A$ such that no
+  $B\in H$ satisfies $B\cap A=\{i\}$ (in particular, whenever
+  $1\le|H|\le k$), then $I(K)=|C|$.
+\item Fix any downward-closed family $C\subseteq 2^{[d]}$ containing
+  $\emptyset$ and all singletons. Among all normalized anti-blocking
+  bodies with present corner family $C$, the minimum value of $I(K)$
+  is $|C|$, and \emph{every} such body satisfies $I(K)=|C|$ if and
+  only if the complement $[d]\setminus F$ of every inclusion-maximal
+  member $F\in C$ belongs to $C$.
+\end{enumerate}
+\end{theorem}
+
+Part~(1) proves the illumination conjecture for all anti-blocking bodies. Positive
+diagonal scaling does not change $I(K)$, and it takes boxes $\prod_{i=1}^d[0,L_i]$ to boxes.
+So $I(K)\le 2^d-1$ for every anti-blocking body $K\subset\R^d$ that is not such a box, and
+$I(K)=2^d$ for every box.
+
+\subsection{Lifting from a projection}
+
+Let $K\subset\R^d$ be a convex body, $E\subset\R^d$ a linear subspace
+with $0<r=\dim E<d$, $\pi:\R^d\to\R^d/E$ the quotient map, and
+$Q=\pi K$. Fix any linear splitting $\R^d\cong E\oplus(\R^d/E)$, so
+directions are pairs $(u,v)$ with $u\in E$ and $v\in\R^d/E$.
+
+\begin{theorem}[Lifting from a projection]
+\label{thm:lifting}
+Let $A\subset E$ be a compact convex body of dimension $r=\dim E$.
+Suppose that for every $x\in\bd K$ there exists $a\in A$, with normal cone
+$N_A(a)\subset E^*$ taken in $E$, such that
+\begin{equation}
+  \{n|_E : n\in N_K(x)\} \subseteq N_A(a).
+  \label{eq:normal-lift}
+\end{equation}
+Then
+\begin{equation}
+  I(K) \le I(A\times Q) \le I(A)\,I(Q).
+  \label{eq:lift-ineq}
+\end{equation}
+If $A$ and $Q$ both satisfy the ordinary Hadwiger assertion, then so
+does $K$.
+\end{theorem}
+
+Theorem~\ref{thm:lifting} applies to Minkowski sums
+$K=A+B$, to independent directions along which no boundary point
+admits opposing outward normals, and to subspaces $E$ spanned by
+more than $\dim E$ pairwise nonparallel directions of this kind (Corollary~\ref{cor:lift-apps}).
+
+\subsection{Projections that send vertices to vertices, and boxes over a base}
+
+For a linear projection $\pi:\R^d\to\R^k$ ($1\le k<d$) with kernel $E$
+of dimension $r=d-k$ and splitting $\R^d=\R^k\oplus E$, write
+$F_q=\{x\in E : (q,x)\in K\}$ for the fiber over $q\in Q=\pi K$.
+
+\begin{theorem}[Vertex-preserving projections and varying boxes]
+\label{thm:binary-fibers}
+Let $K\subset\R^d$ be a $d$-polytope without triangular $2$-faces (including
+$K$ itself when $d=2$), let
+$\pi:\R^d\to\R^k$ ($1\le k<d$) be a linear projection with kernel $E$
+($r=d-k$), and $Q=\pi K$. Suppose every vertex of $K$ projects to a
+vertex of $Q$.
+\begin{enumerate}
+\item The projection $Q$ has no triangular $2$-faces (including $Q$ itself
+  when $k=2$), and all vertex
+  fibers $F_q$ ($q\in\operatorname{vert}(Q)$) share the same normal
+  fan and direction space (the span of the differences of their points) in $E$. If one vertex fiber $A$ has
+  dimension $r$, then $I(K)\le I(Q\times A)\le I(Q)I(A)$, and the
+  ordinary Hadwiger assertion for $Q$ and $A$ implies it for $K$.
+\item Suppose $K$ admits $k$ affine functions with linearly
+  independent linear parts taking only the values $0$ and $1$ on its
+  vertices, used as the coordinates of $\pi$ (after a translation of $\R^d$
+  that makes these functions linear). Then $Q=[0,1]^k$, every
+  corner fiber $F_q$ ($q\in\{0,1\}^k$) has dimension $r$, and for
+  every $\lambda\in E^*$ the support value $\max_{x\in F_q}\lambda(x)$
+  is affine in $q\in[0,1]^k$. In particular, the ordinary Hadwiger
+  assertion on one corner fiber implies it for $K$; for $r\le 2$ this
+  gives $I(K)\le 3\cdot 2^{d-2}$ unless $K$ is a parallelotope.
+\item This part does not use the assumptions above. Let $k,r\ge1$ and $d=k+r$,
+  let $Q\subset\R^k$ be any convex body (triangles
+  allowed), let $f_1,\dots,f_r$ be affine functions on $\R^k$ that are
+  nonnegative on $Q$ and not identically zero on $Q$, and set
+  \[
+    K = \{(q,x)\in Q\times\R^r : 0\le x_i\le f_i(q)\text{ for all }1\le i\le r\}.
+  \]
+  For any finite illuminating list $\mathcal{D}$ for $Q$, letting
+  $a(v)=\#\{i : df_i(v)>0\}$, where $df_i$ is the linear part of $f_i$,
+  \begin{equation}
+    I(K) \le \sum_{v\in \mathcal{D}} 2^{r-a(v)} \le 2^r |\mathcal{D}|,
+    \label{eq:affine-width-upper}
+  \end{equation}
+  so minimizing over $\mathcal{D}$ gives $I(K)\le 2^r I(Q)$, and the ordinary
+  Hadwiger assertion for $Q$ implies it for $K$. When
+  $Q=[0,1]^k$, letting $a_*(q)=\max\{a(v) : v\text{ points strictly into
+  }[0,1]^k\text{ at }q\}$ for each corner $q\in\{0,1\}^k$, the exact
+  formula
+  \begin{equation}
+    I(K) = \sum_{q\in\{0,1\}^k} 2^{r-a_*(q)}
+    \label{eq:box-exact}
+  \end{equation}
+  holds even when some widths vanish at corners; in particular,
+  $I(K)\le 3\cdot 2^{d-2}$ unless all $f_i$ are constant (so $K$ is a
+  parallelotope). Whenever a polytope $K$ without triangular $2$-faces
+  projects onto $[0,1]^k$ with every vertex over a corner and one
+  corner fiber a parallelotope of dimension $r$, $K$ is affinely
+  equivalent to such a body with positive affine widths $f_i$, so
+  \eqref{eq:box-exact} determines $I(K)$ exactly.
+\end{enumerate}
+\end{theorem}
+
+Iterating Theorem~\ref{thm:binary-fibers}(3) with $r=1$ gives
+Corollary~\ref{cor:bott}. The next theorem extends the bound
+$I(K)\le 2^rI(Q)$ to all convex bodies with anti-blocking fibers.
+
+\subsection{Convex bodies with varying anti-blocking fibers}
+
+\begin{theorem}[Varying anti-blocking fibers and deletion of a facet]
+\label{thm:varying-fibers}
+Let $K\subset\R^k\times\R^r$ ($k,r\ge 1$) be a convex body
+with projection $Q=\pi K\subset\R^k$, $\pi(q,x)=q$, such that every
+fiber $F_q=\{x\in\R^r : (q,x)\in K\}$ ($q\in Q$) lies in
+$\R_{\ge 0}^r$ and is coordinatewise downward closed (fibers need not
+have full dimension).
+\begin{enumerate}
+\item $I(K)\le 2^r I(Q)$. If $Q$ satisfies the ordinary Hadwiger
+  assertion, then so does $K$; more precisely, if $Q$ is a
+  parallelotope, then $I(K)=2^{k+r}$ forces $K=Q\times B$ for a
+  coordinate box $B=\prod_{i=1}^r[0,L_i]$ ($L_i>0$).
+\item For a compact $X\subseteq K$, if compact sets $Q_1,\dots,Q_N\subseteq Q$
+  cover $\pi X$, with nonzero directions $v_j$ that serve every point of $Q_j$ in $Q$,
+  and finite families $\mathcal{L}_j\subseteq 2^{[r]}$ ($1\le j\le N$) are such that every
+  $(q,x)\in X$ admits some $j\in\{1,\dots,N\}$ with $q\in Q_j$ and $T\in \mathcal{L}_j$ such
+  that $T\subseteq\{i : x_i>0\}$ and $(1+s)(x-x_T)\in F_q$ for some
+  $s>0$ (where $x_T\in\R^r$ denotes $x$ with entries outside $T$ set
+  to $0$), then $X$ is illuminated in $K$ by at most $\sum_{j=1}^N|\mathcal{L}_j|$
+  directions. In particular, let $A\subseteq[r]$ be a fixed subset of size
+  $a\ge 2$, and let $m_i(q)=\max_{y\in F_q}y_i$. If $\sum_{i\in A}m_i(q)e_i\notin F_q$
+  for every $q\in Q$ with $m_i(q)>0$ for all $i\in A$, then
+  $I(K)\le (2^r-2^{r-a})I(Q)$ (sharp for every $a\ge 2$).
+\item Every polytope $P\subset\R^d$ of least dimension failing the
+  ordinary Hadwiger assertion must remain bounded upon deleting any
+  single facet inequality; equivalently, every open linear halfspace
+  $\{u\in(\R^d)^* : u(v)>0\}$ ($v\ne 0$) contains the outward normals
+  of at least two distinct facets of $P$.
+\end{enumerate}
+\end{theorem}
+
+\subsection*{The proofs}
+Section~\ref{sec:cubes} starts from two opposite facets of a combinatorial
+cube. The points at which the normalized distances to the two facets add up to
+$1$ form a face, and every edge between the two facets outside this face has two
+endpoints that one direction illuminates. If two of these faces, for two pairs of
+opposite facets, are disjoint, then all vertices can be matched in such pairs, and
+$2^{d-1}$ directions suffice. Otherwise all these faces share a vertex. In
+coordinates at this vertex, illumination becomes a covering problem for the
+subsets of the vertex set of a directed graph. For anti-blocking bodies,
+Section~\ref{sec:antiblocking} finds a similar covering problem, in which only the
+signs of the directions matter. Section~\ref{sec:lifting} combines directions $u$
+in the kernel of a projection and directions $v$ in its image into directions
+$(u,\varepsilon v)$, where one small $\varepsilon>0$ works for the whole body. Sections~\ref{sec:binary}
+and~\ref{sec:varying} apply this idea to polytopes whose vertices project to
+vertices and to bodies with anti-blocking fibers. The proofs use only standard facts
+on convex bodies and polytopes, and no computation.
+
+\subsection*{What remains open}
+Theorem~\ref{thm:cubes} gives no exact value if $I(P)\le2^{d-1}$, although
+Lemma~\ref{lem:cube-cover} still computes $I(P)$ whenever the
+description~\eqref{eq:cube-normal} with opposite facets exists. We do not know
+whether a polytope of least dimension that violates the conjecture must also stay
+bounded when any two of its facet inequalities are deleted. The illumination conjecture for all convex bodies
+remains open.
+
+\subsection*{Relation to earlier work}
+\emph{The values $3\cdot2^{d-2}$ and $5\cdot2^{d-3}$.} The same two numbers are
+known for belt bodies, a class that contains all zonotopes and zonoids. Boltyanski
+and Martini \cite{BM} proved that a belt body of dimension $d\ge3$ needs at most
+$5\cdot2^{d-3}$ directions, unless it is a parallelotope or belongs to one of two
+families with illumination number $3\cdot2^{d-2}$. The bound $3\cdot2^{d-2}$ for
+belt bodies other than parallelotopes was known before (see \cite{BM}).
+Theorem~\ref{thm:cubes} concerns another class. It requires only the
+face lattice of a cube and makes no assumption about parallelism. The paper \cite{T} proves the
+conjecture for all polytopes with at most $d+2$ facet directions, where parallel
+facets count once. A combinatorial cube can have $2d$ facet directions.
+
+\emph{Prescribed corners.} For $d\ge3$, Schejter \cite[Theorem~8]{S} characterizes
+the sets $W$ of vertices of a cube for which every convex body in the cube that
+contains exactly these cube vertices has illumination number $|W|$. The condition is that
+no two missing vertices are joined by an edge of the cube and that every vertex in $W$
+has a neighbor in $W$.
+Theorem~\ref{thm:antiblocking}(4) answers the same question for anti-blocking
+bodies only, and among the downward-closed sets $W$ more have the property. For example, let $d\ge3$ and
+let $C$ consist of all subsets of $[d]$ that do not contain $\{1,2\}$. Then
+Theorem~\ref{thm:antiblocking}(4) applies, but Schejter's condition fails, because
+the adjacent corners $1_{\{1,2\}}$ and $1_{\{1,2,3\}}$ are both missing. An
+anti-blocking body is the part in the nonnegative orthant of a body that is
+symmetric about all coordinate hyperplanes. For the illumination of these symmetric
+bodies, which is a different problem, see Sun and Vritsiou \cite{SV}.
+
+\emph{Primitive polytopes.} Ivanov \cite{Iv} proved the conjecture for primitive
+polytopes, which become unbounded whenever any one facet inequality is deleted.
+Here we prove a related statement. If a polytope becomes unbounded when the inequality of
+one facet is deleted, then the conjecture for this facet implies the conjecture for the
+polytope (see the proof of Theorem~\ref{thm:varying-fibers}(3)).
+
+\emph{Projections.} Condition~\eqref{eq:one-dir} below says that $e$ is a belt
+vector of $K$ in the sense of \cite{BM}, that is, at every boundary point of $K$ one of
+the directions $e$, $-e$ lies in the closed tangent cone. Moreover, Theorem~\ref{thm:lifting} is
+related to the comparison of a belt body with a tangential zonotope in
+\cite[Lemma~5]{BM}. For a projection $\pi$ along one line, Barg
+\cite[Theorem~3]{Ba}, who attributes the statement to Boltyanski and Soltan, gives
+$I(K)\le2I(\pi K)$ if no line of this direction meets $K$ in exactly one point. If $\pi K$ is a parallelotope, then
+Pullagurla \cite[Corollary~6.1]{Pu} proved $I(K)\le2^d$, and Schejter
+\cite[Theorem~4]{S}, extending an argument of Wu \cite{W}, proved $I(K)\le2^d-1$ for
+every $K$ that has a facet with image $\pi K$ and is not a parallelotope.
+
+Davis \cite{Da} proved the conjecture for every convex body whose projection along
+one line is a parallelotope. Our results go farther in another direction: under a condition on the
+fibers or on the normal vectors, they cover projections along subspaces of every dimension, and
+onto every body that satisfies the conjecture. Specifically, the theorem of Davis needs no such
+condition, and it contains the case of Theorems~\ref{thm:lifting}
+and~\ref{thm:varying-fibers}(1) in which $r=1$ and $Q$ is a parallelotope, while our
+theorems allow every $r$ and every body $Q$ that satisfies the conjecture. The case of a general $Q$ is what Theorem~\ref{thm:varying-fibers}(3) needs. The
+theorem of Davis does not concern the classification of
+combinatorial cubes in Theorem~\ref{thm:cubes} or the anti-blocking bodies in
+Theorem~\ref{thm:antiblocking}.
+
+\section{Combinatorial cubes above half the cube bound}
+\label{sec:cubes}
+
+In this section we prove Theorem~\ref{thm:cubes}. Throughout,
+$P\subset\R^d$ ($d\ge 2$) is a combinatorial $d$-cube and $D=2^d$.
+Index the vertices of $P$ by binary strings in $\{0,1\}^d$, with
+opposite facets $B_i^0,B_i^1$ corresponding to bit $i$ taking values
+$0$ and $1$, respectively. Since $P$ has the face lattice of $[0,1]^d$,
+every nonempty face of $P$ is a binary subcube obtained by fixing a
+subset of coordinates to $0$ or $1$ and leaving the remaining
+coordinates free; in particular, $P$ is simple (every vertex lies on
+exactly $d$ facets, one from each pair $\{B_i^0,B_i^1\}$).
+
+Let $p_i^0,p_i^1$ be affine functions on $\R^d$ that serve as
+normalized inward slacks of $B_i^0,B_i^1$: each vanishes on its own
+facet and has range $[0,1]$ on $P$. For each $1\le i\le d$, define
+\[
+  H_i = \{x\in P : p_i^0(x)+p_i^1(x)=1\}.
+\]
+
+\begin{lemma}[Matching versus common vertex]
+\label{lem:cube-dichotomy}
+Let $P$, $B_i^0$, $B_i^1$, $p_i^0$, $p_i^1$ and $H_i$ be as above.
+\begin{enumerate}
+\item For each $i\in[d]$, $p_i^0+p_i^1\le 1$ on $P$, so $H_i$ is a
+  nonempty face of $P$ meeting both $B_i^0$ and $B_i^1$; hence bit $i$
+  is free in $H_i$. Every $i$-edge of $P$ outside $H_i$ has both
+  endpoints jointly illuminable by a single direction.
+\item If $H_i\cap H_j=\emptyset$ for some $i\ne j$, then $I(P)\le D/2$.
+\item If $H_1,\dots,H_d$ intersect pairwise, then they share a vertex
+  $v^*$ of $P$, and after relabeling bits so $v^*=(0,\dots,0)$, in
+  affine coordinates $x_i=p_i^0$ centered at $v^*$, $P$ has the
+  description~\eqref{eq:cube-normal}, in which the two facets for each $i$ are opposite.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) At every vertex $v$ of $P$, either $v\in B_i^0$ (so $p_i^0(v)=0$
+and $p_i^1(v)\le 1$) or $v\in B_i^1$ (so $p_i^1(v)=0$ and
+$p_i^0(v)\le 1$). Thus $p_i^0+p_i^1\le 1$ at every vertex, hence on
+all of $P$ by convexity, making $H_i$ a face of $P$. A vertex
+maximizing $p_i^1$ on $P$ has $p_i^1=1$, so it cannot lie on $B_i^1$
+and must lie on $B_i^0$, where $p_i^0=0$; hence it belongs to
+$H_i\cap B_i^0$. Symmetrically, $H_i$ meets $B_i^1$. Since $H_i$ is a
+binary subcube meeting both $B_i^0$ and $B_i^1$, bit $i$ is free in
+$H_i$.
+
+Now let $e=[v_0,v_1]$ be an $i$-edge of $P$ not contained in $H_i$,
+with $v_0\in B_i^0$ and $v_1\in B_i^1$. Because bit $i$ is free in
+$H_i$, neither endpoint lies in $H_i$; in particular
+$p_i^1(v_0)<1=\max_{B_i^0} p_i^1$. Because $p_i^1$ is affine on
+$B_i^0$, there exists $y\in\relint(B_i^0)$ with $p_i^1(y)>p_i^1(v_0)$.
+Along $w=y-v_0$, the slack $p_i^0$ stays $0$, the slack $p_i^1$
+strictly increases, and each of the $d-1$ facet slacks shared by $v_0$
+and $v_1$ strictly increases (since $y\in\relint(B_i^0)$ lies in no
+proper subface of $B_i^0$). Adding a sufficiently small vector $u$
+pointing strictly into $P$ off $B_i^0$ (so $dp_i^0(u)>0$ for the linear part $dp_i^0$ of $p_i^0$) yields a direction
+$w+u$ that strictly increases all $d$ facet slacks at $v_0$ and all
+$d$ facet slacks at $v_1$, hence illuminates both endpoints.
+
+(2) Suppose $H_i\cap H_j=\emptyset$. Because bit $i$ is free in $H_i$,
+the vertex set outside $H_i$ is partitioned into $i$-edges, all
+outside $H_i$ and hence jointly illuminable by (1).
+If bit $j$ is free in $H_i$, then $H_i$ is partitioned into $j$-edges,
+each outside $H_j$ because $H_i\cap H_j=\emptyset$; combining the two
+matchings gives $D/2$ jointly illuminable pairs covering all vertices.
+Otherwise bit $j$ is fixed in $H_i$. Let $H_i'$ be the binary subcube
+obtained from $H_i$ by flipping bit $j$. Then $H_i'$ is disjoint from
+$H_i$, and bit $i$ remains free in $H_i'$, so $H_i'$ is an exact union
+of $i$-edges outside $H_i$. Remove those $i$-edges from the outside
+matching and replace them by the $j$-edges joining each vertex of
+$H_i$ to its $j$-flipped partner in $H_i'$. Every such $j$-edge lies
+outside $H_j$ because its endpoint in $H_i$ lies outside $H_j$ and bit
+$j$ is free in $H_j$. Again we obtain a perfect matching of $V(P)$
+into $D/2$ jointly illuminable pairs. One light per pair illuminates
+all vertices, hence all of $P$ by convexity, giving $I(P)\le D/2$.
+
+(3) Each $H_i$ is a binary subcube defined by fixing certain bits. Two
+binary subcubes meet if and only if they fix no coordinate to opposite
+values. Thus pairwise intersection implies that no coordinate receives
+conflicting prescriptions across $H_1,\dots,H_d$, so
+$\bigcap_{i=1}^d H_i$ contains a vertex $v^*$. Relabeling bits puts
+$v^*=(0,\dots,0)$, incident to $B_1^0,\dots,B_d^0$. By simplicity of
+$v^*$, the linear parts of $p_1^0,\dots,p_d^0$ form a basis of
+$(\R^d)^*$, so $x_i=p_i^0$ define affine coordinates with $v^*=0$.
+For each $i$, consider the affine function
+$g_i(x)=1-p_i^0(x)-p_i^1(x)=1-x_i-p_i^1(x)$, which is nonnegative on
+$P$. Since $0\in H_i$, $g_i(0)=0$, so $g_i(x)=\sum_{j=1}^d c_{ij}x_j$
+is linear. Because bit $i$ is free in $H_i$, the $i$-edge incident to
+$0$ lies in $H_i$, forcing $c_{ii}=0$. For each $j\ne i$, the $j$-edge
+incident to $0$ is a positive segment along the $j$-th coordinate
+axis, so $g_i\ge 0$ on $P$ forces $c_{ij}\ge 0$. Thus
+$p_i^1(x)=1-x_i-\sum_{j\ne i} c_{ij}x_j\ge 0$, which is
+\eqref{eq:cube-normal}.
+\end{proof}
+
+Assume now that $P$ is given by~\eqref{eq:cube-normal}, where for each $i$ the two
+displayed facets are opposite, and let
+$\vec{G}$ be the directed graph on $[d]$ with arrow $i\to j$ whenever
+$c_{ij}>0$. For each $S\subseteq[d]$, let $v_S$ be the unique vertex
+of $P$ where the upper inequality in~\eqref{eq:cube-normal} is tight
+for $i\in S$ and the lower inequality $x_i\ge 0$ is tight for
+$i\notin S$; then $S=\{i\in[d] : (v_S)_i>0\}$ is the positive support
+of $v_S$.
+
+\begin{lemma}[Directed subset-covering reduction]
+\label{lem:cube-cover}
+For $P$ as above, say that a subset
+$T\subseteq[d]$ \emph{covers} $S\subseteq[d]$ if
+\begin{equation}
+  T\subseteq S \qquad\text{and}\qquad
+  \text{every }i\in S\setminus T\text{ has an arrow }i\to j\text{ with }j\in T.
+  \label{eq:subset-cover}
+\end{equation}
+\begin{enumerate}
+\item $I(P)$ equals the least number of subsets $T\subseteq[d]$
+  such that every $S\subseteq[d]$ is covered by at least one of them. Deleting arrows from
+  $\vec{G}$ cannot decrease this number.
+\item Every independent set $S$ in the underlying undirected graph of
+  $\vec{G}$ is covered only by $T=S$; hence $I(P)$ is at least the
+  number of independent sets.
+\item If one can choose a single existing arrow on each undirected
+  edge of $\vec{G}$ to form an acyclic orientation, then $I(P)$ equals
+  the number of independent sets.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Set $c_{ii}=0$ for all $i\in[d]$. A direction $w\in\R^d$
+illuminates $v_S$ if and only if $w_i>0$ for all $i\notin S$ and
+$w_i+\sum_{j\ne i} c_{ij}w_j<0$ for all $i\in S$. Setting
+$T=\{j\in[d] : w_j<0\}$, the first condition forces $T\subseteq S$,
+and for every $i\in S\setminus T$ we have $w_i\ge 0$ and
+$c_{ij}\ge 0$, so $w_i+\sum_{j\ne i} c_{ij}w_j<0$ requires some
+$j\in T$ with $c_{ij}>0$, i.e., $i\to j$. Conversely, for a given
+$T\subseteq[d]$, define $w^{(M)}(T)$ by $w_j=-M$ for $j\in T$ and
+$w_j=1$ for $j\notin T$. Choose $M>0$ larger than every row sum
+$\sum_{j\ne i}c_{ij}$ and larger than $(1+\sum_{j\ne i}c_{ij})/c_{ij_0}$
+for every existing arrow $i\to j_0$ ($c_{ij_0}>0$). Whenever
+\eqref{eq:subset-cover} holds, $w^{(M)}(T)$ satisfies $w_i=1>0$ for
+$i\notin S$, $-M+\sum_{j\notin T}c_{ij}\le -M+\sum_{j\ne i}c_{ij}<0$
+for $i\in T$, and (picking an arrow $i\to j_0$ with $j_0\in T$)
+$1+\sum_{j\notin T}c_{ij}-c_{ij_0}M<0$ for $i\in S\setminus T$. Thus
+$I(P)$ equals this least number, and after arrows are deleted each $T$ covers
+no set that it did not cover before.
+
+(2) If $S$ is independent in the underlying undirected graph, no
+$i\in S\setminus T$ has any arrow into $T\subseteq S$, so
+\eqref{eq:subset-cover} forces $T=S$.
+
+(3) Fix an acyclic orientation choosing one existing arrow per
+undirected edge. Given any $S\subseteq[d]$, form $T\subseteq S$
+greedily: while the remaining subset $S'$ is nonempty, pick a sink
+$v\in S'$ in the induced acyclic orientation on $S'$, add $v$ to $T$,
+and delete $v$ together with all its undirected neighbors in $S'$. Every
+deleted neighbor $u\ne v$ points to $v\in T$ along an existing arrow,
+and the vertices added to $T$ are pairwise nonadjacent. Hence $T$ is
+independent and covers $S$, matching the lower bound in~(2).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cubes}]
+By Lemma~\ref{lem:cube-dichotomy}, $I(P)>D/2$ requires the affine
+description~\eqref{eq:cube-normal}. Let $G$ be the underlying
+undirected graph of $\vec{G}$.
+
+If $G$ contains a path $P_4$ on four distinct vertices, delete all
+other arrows so that only the three path edges remain (a forest, hence
+acyclic under any single-arrow selection) together with $d-4$ isolated
+vertices. By Lemma~\ref{lem:cube-cover}(1,3), $I(P)$ is at most the
+number of independent sets of $P_4$ times $2^{d-4}$. The path $P_4$
+has exactly $8$ independent sets ($\emptyset$, four singletons, and
+three pairs), so $I(P)\le 8\cdot 2^{d-4}=D/2$.
+
+Assume now that $G$ contains no $P_4$. Then every connected component
+of $G$ with at least one edge is either a triangle $K_3$ (no fourth
+vertex can attach without creating a $P_4$) or a triangle-free graph
+with no $P_4$, i.e., a tree of diameter at most $2$, which is a star
+$K_{1,s}$ on $s\ge 1$ leaves. The covering
+condition~\eqref{eq:subset-cover} separates across connected
+components of $G$: taking Cartesian products of covers for the
+components yields a cover of $2^{[d]}$, so $I(P)$ is at most the
+product of the component covering numbers, and each isolated vertex
+multiplies the exact covering number by $2$ (since its membership in
+$T$ must match its membership in $S$). Evaluate each possible
+nontrivial component:
+\begin{itemize}
+\item A star $K_{1,s}$ ($s\ge 1$) is a tree, so by
+  Lemma~\ref{lem:cube-cover}(3) its exact count is its number of
+  independent sets: $1$ (the center alone) plus $2^s$ (any subset of
+  leaves), giving ratio $(2^s+1)/2^{s+1}=\frac{1}{2}+\frac{1}{2^{s+1}}$.
+\item A triangle $K_3$ admitting a transitive orientation among its
+  existing arrows has exact count $4$ ($\emptyset$ and the three
+  singletons) by Lemma~\ref{lem:cube-cover}(3), giving ratio $4/8=1/2$.
+\item A triangle $K_3$ admitting no transitive orientation has exactly
+  the three arrows of a directed cycle $1\to 2\to 3\to 1$ (any reverse
+  arrow would allow a transitive orientation). The four independent
+  sets $\emptyset,\{1\},\{2\},\{3\}$ are forced by
+  Lemma~\ref{lem:cube-cover}(2); they cover all subsets of $\{1,2,3\}$
+  except $\{1,2,3\}$ itself (no singleton receives arrows from both
+  other vertices). Adding $\{1,2,3\}$ covers everything, so the exact
+  count is $5$, giving ratio $5/8$.
+\end{itemize}
+If any component has ratio $\le 1/2$, then $I(P)\le D/2$. Among
+components of ratio $>1/2$, the ratios lie in $\{3/4, 5/8, 9/16,\dots\}$
+(with $3/4$ only for a single edge $K_2$ and $\le 5/8$ for all
+components on $\ge 3$ vertices). Three or more nontrivial components
+give ratio $\le (3/4)^3=27/64<1/2$; two nontrivial components of which
+at least one has $\ge 3$ vertices give ratio $\le (5/8)(3/4)=15/32<1/2$.
+Thus the only graphs exceeding $D/2$ are those in
+Table~\ref{tab:cubes}. For every entry in the table, the stated count
+is exact: for no edges, one star, or two disjoint edges, the graph is
+a forest so Lemma~\ref{lem:cube-cover}(3) gives exact equality; for a
+directed $3$-cycle plus $d-3$ isolated vertices, the $2^{d-3}$ choices
+for the isolated coordinates force disjoint covers of size $5$ each,
+giving $I(P)=5\cdot 2^{d-3}$.
+
+For the $3D/4$ characterization, the unique table entry with ratio
+$3/4$ is a single edge ($s=1$) plus $d-2$ isolated vertices. In
+\eqref{eq:cube-normal} this decomposes $P$ as the Cartesian product of
+a quadrilateral $\{x_1,x_2\ge 0,\ x_1+c_{12}x_2\le 1,\ x_2+c_{21}x_1\le 1\}$
+(not a parallelogram since $c_{12}+c_{21}>0$) with $[0,1]^{d-2}$.
+Conversely, any nonparallelogram quadrilateral $Q_2$ satisfies
+$I(Q_2)=3$. Two directions never suffice, since a nonzero linear functional
+that is nonnegative on both attains its maximum over $Q_2$ at a boundary point, which
+neither direction serves. On the other hand, if both faces $H_1,H_2$ of $Q_2$ in
+Lemma~\ref{lem:cube-dichotomy} were equal to $Q_2$, then both pairs of opposite edges would
+be parallel. So some $H_i$ is an edge, and Lemma~\ref{lem:cube-dichotomy}(1) gives one light
+for both endpoints of the opposite edge. One light for each endpoint of $H_i$ completes the
+list. Hence $I(Q_2)\le 3$. For
+$Q_2\times[0,1]^{d-2}$, no light serves vertices over two distinct corners
+of $[0,1]^{d-2}$ (this would require opposite signs in a differing
+cube coordinate) and each corner fiber needs $3$ lights, while
+appending corner inward signs to a $3$-light cover of $Q_2$ attains
+$3\cdot 2^{d-2}$.
+
+Finally, to realize any prescribed directed graph $\vec{G}$ on $[d]$,
+choose $c_{ij}>0$ on the prescribed arrows ($c_{ij}=0$ otherwise) so
+that $\sum_{j\ne i}c_{ij}<1$ for every $i\in[d]$, and define $P$ by
+\eqref{eq:cube-normal}. Then $P$ contains $[0,\varepsilon]^d$ for
+small $\varepsilon>0$ (hence is full-dimensional), lies in $[0,1]^d$,
+and never has both $x_i=0$ and $x_i+\sum_{j\ne i}c_{ij}x_j=1$ tight
+simultaneously (since $\sum_{j\ne i}c_{ij}x_j\le\sum_{j\ne i}c_{ij}<1$).
+For every $S\subseteq[d]$, setting $x_i=0$ for $i\notin S$ reduces the
+upper equalities on $S$ to $x_S=\mathbf{1}-C_{SS}x_S$, where
+$C_{SS}=(c_{ij})_{i,j\in S}$ with $c_{ii}=0$. Because
+$C_{SS}$ has nonnegative entries and row sums strictly less than $1$,
+the map $y\mapsto\mathbf{1}-C_{SS}y$ is a strict $\ell_\infty$
+contraction of $[0,1]^S$ into $(0,1]^S$, yielding a unique fixed point
+$x_S^*\in(0,1]^S$. Extending by $0$ off $S$ satisfies all remaining
+upper inequalities strictly, and the $d$ tight equations form a
+strictly diagonally dominant (hence nonsingular) linear system, giving
+a simple vertex $v_S$. Conversely, any vertex of $P$ satisfies $d$
+linearly independent tight inequalities among the $2d$ defining
+inequalities; since opposite bounds cannot both be tight, it satisfies
+exactly one tight bound per coordinate $i$, hence equals $v_S$ for a
+unique $S\subseteq[d]$. Thus the vertex-facet incidence lattice of $P$
+is identical to that of $[0,1]^d$, proving that $P$ is a combinatorial
+$d$-cube realizing $\vec{G}$.
+\end{proof}
+
+\section{Anti-blocking bodies}
+\label{sec:antiblocking}
+
+Let $K\subset[0,1]^d$ be a normalized anti-blocking convex body, with
+present corner family $C=\{S\subseteq[d] : 1_S\in K\}$ and minimal
+missing corner antichain $H$. Set $D=2^d$ and
+\[
+  A_K = \{a\in\R_{\ge 0}^d : a\cdot z\le 1\text{ for all }z\in K\},
+  \qquad
+  \gamma(y) = \max_{a\in A_K} a\cdot y \quad (y\in\R_{\ge 0}^d).
+\]
+Because $e_1,\dots,e_d\in K$, every $a\in A_K$ satisfies
+$0\le a_i\le 1$, so $A_K\subseteq[0,1]^d$ is compact and $\gamma$ is
+continuous and coordinatewise nondecreasing on $\R_{\ge 0}^d$.
+
+\begin{lemma}[Exact sign criterion for anti-blocking bodies]
+\label{lem:ab-criterion}
+For $y\in\R_{\ge 0}^d$, we have $y\in K$ if and only if
+$\gamma(y)\le 1$, and $y\in\intr(K)$ if and only if $y_i>0$ for all
+$i\in[d]$ and $\gamma(y)<1$. For $x\in K$, write
+$S(x)=\{i\in[d] : x_i>0\}$, and say that $T\subseteq[d]$ \emph{serves}
+$x$ if
+\begin{equation}
+  T\subseteq S(x) \qquad\text{and}\qquad
+  \gamma(x_{[d]\setminus T}) < 1,
+  \label{eq:ab-serve}
+\end{equation}
+where $x_{[d]\setminus T}$ denotes $x$ with its entries in $T$ set to
+zero. Then $I(K)$ equals the minimum number of subsets $T\subseteq[d]$
+needed to serve every $x\in K$. In particular, $I(K)\ge|C|$.
+\end{lemma}
+
+\begin{proof}
+If $y\in\R_{\ge 0}^d\setminus K$, strict separation yields $b\in\R^d$
+with $b\cdot y>\mu=\max_{z\in K}b\cdot z$. Let $b_+$ be the positive
+part of $b$ ($(b_+)_i=\max(b_i,0)$). For any $z\in K$, replacing the
+entries where $b_i<0$ by $0$ yields $z'\in K$ by downward closure, so
+$b_+\cdot z=b\cdot z'\le\mu$, whereas $b_+\cdot y\ge b\cdot y>\mu\ge 0$
+(since $0\in K$). In particular $b_+\ne 0$, so $\mu\ge\max_i(b_+)_i>0$,
+and $a=b_+/\mu\in A_K$ witnesses $\gamma(y)\ge a\cdot y>1$. Thus
+$y\in K\iff\gamma(y)\le 1$. If $y\in\intr(K)$, then $y>0$
+coordinatewise and $(1+\varepsilon)y\in K$ for some $\varepsilon>0$, so
+$\gamma(y)\le(1+\varepsilon)^{-1}<1$ by positive homogeneity of $\gamma$.
+Conversely, if $y>0$ and $\gamma(y)<1$, then $y\in\intr(K)$ by continuity of $\gamma$.
+
+For necessity in~\eqref{eq:ab-serve}, suppose a direction $v\in\R^d$
+illuminates $x\in K$ ($x+tv\in\intr(K)$ for small $t>0$), and let
+$T=\{i\in[d] : v_i<0\}$. Any $i\notin S(x)$ has $x_i=0$ and requires
+$v_i>0$, so $T\subseteq S(x)$. If $\gamma(x_{[d]\setminus T})=1$, then
+some $a\in A_K$ attains $a\cdot x_{[d]\setminus T}=1$; since
+$a\cdot x\le 1$ and $x_i>0$ on $T$, we must have $a_i=0$ for all
+$i\in T$. Then $a\cdot v=\sum_{i\notin T}a_i v_i\ge 0$, so
+$a\cdot(x+tv)\ge 1$ for all $t>0$, contradicting $x+tv\in\intr(K)$.
+
+For sufficiency, let $\mathcal{T}$ be a finite family of subsets
+serving every $x\in K$, and for $T\in\mathcal{T}$ and $M>0$ let
+$v^{(M)}(T)$ have entry $-M$ on $T$ and $+1$ on $[d]\setminus T$. Fix
+$x\in K$ served by $T\in\mathcal{T}$, and let
+$A_x=\{a\in A_K : a\cdot x=1\}$ (compact). If $A_x=\emptyset$, then
+$\gamma(x)<1$ and $v^{(1)}(T)$ illuminates $x$ (since $T\subseteq S(x)$
+gives positive entry off $S(x)$). If $A_x\ne\emptyset$, every
+$a\in A_x$ has $\sum_{i\in T}a_i>0$ (otherwise
+$a\cdot x_{[d]\setminus T}=a\cdot x=1$), so $T\ne\emptyset$ and
+compactness of $A_x$ gives $\delta=\min_{a\in A_x}\sum_{i\in T}a_i>0$.
+Since $e_i\in K$ forces $a_i\le 1$ for all $a\in A_K$, choosing
+$M>d/\delta$ makes
+$a\cdot v^{(M)}(T)\le (d-|T|)-M\delta\le d-1-M\delta<-1<0$ on $A_x$,
+and by continuity $a\cdot v^{(M)}(T)<0$ on an open neighborhood $U_x$
+of $A_x$ in $A_K$, while $a\cdot x$ is bounded strictly below $1$ on
+the compact remainder $A_K\setminus U_x$. Hence for all sufficiently
+small $t>0$, $x+tv^{(M)}(T)>0$ and $\gamma(x+tv^{(M)}(T))<1$, so
+$v^{(M)}(T)$ illuminates $x$.
+
+By openness of $\intr(K)$, $v^{(M)}(T)$ continues to illuminate every
+$x'$ in a relative neighborhood of $x$ in $K$. Moreover, illumination
+by $v^{(M)}(T)$ persists if $M$ is increased to $M'\ge M$: if
+$x'+tv^{(M)}(T)\in\intr(K)$ ($t>0$), then $x'_i>0$ for all $i\in T$,
+so choosing $t'\in(0,t]$ small enough that $x'_i-t'M'>0$ on $T$ gives
+$0<x'+t'v^{(M')}(T)\le x'+t'v^{(M)}(T)\in\intr(K)$ by convexity,
+whence $\gamma(x'+t'v^{(M')}(T))\le\gamma(x'+t'v^{(M)}(T))<1$.
+Covering the compact set $K$ by finitely many such neighborhoods and
+taking the largest required $M$ yields $|\mathcal{T}|$ directions
+illuminating $K$.
+
+Finally, for any $S\in C$ we have $x=1_S\in K$. If $T\subseteq S$
+misses some $i\in S\setminus T$, then $e_i\in A_K$ gives
+$\gamma((1_S)_{[d]\setminus T})\ge 1$. Thus $1_S$ is served only by
+$T=S$, proving $I(K)\ge|C|$.
+\end{proof}
+
+Only finitely many sets $T$ are possible lights, but the criterion still
+quantifies over all points $x$ of an arbitrary convex body. It is not an algorithm.
+
+We use the following sufficient test for~\eqref{eq:ab-serve}. At any
+$x\in K$ with support $S=S(x)$, let $J=\{i\in[d] : x_i=1\}$. Then
+$1_J\le x\in K$, so $J\in C$. If $R\subseteq S\setminus J$ is present
+($R\in C$), then $\lambda=\max_{i\in R}x_i<1$ (taking $\lambda=0$ if
+$R=\emptyset$) satisfies $x_R\le\lambda 1_R$, so
+$\gamma(x_R)\le\lambda\gamma(1_R)\le\lambda<1$; hence $T=S\setminus R$
+serves $x$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:antiblocking}]
+\textbf{(1) and (2).} If $H=\emptyset$, then $1_{[d]}\in K$ and
+downward closure gives $K=[0,1]^d$, so $I(K)=D$. Otherwise every
+$A\in H$ has $|A|\ge 2$ since all singletons are present.
+
+For any $A\in H$, omit all $T\supseteq A$ ($2^{d-|A|}$ sets). Given
+$x\in K$ with support $S$ and $J=\{i : x_i=1\}\in C$: if
+$S\supseteq A$, then $A\not\subseteq J$, so picking $i\in A\setminus J$
+(with $\{i\}\in C$) gives $T=S\setminus\{i\}$ serving $x$ and not containing
+$A$; if $S\not\supseteq A$, take $T=S$. Thus $I(K)\le D-2^{d-|A|}$.
+Taking $|A|=k$ proves $I(K)\le D-2^{d-k}$. When $H=\{A\}$, the omitted
+sets are precisely the missing sets, so $|C|=D-2^{d-k}$ forces
+equality; for any $A$ of size $k\ge 2$, the body
+$[0,1]^d\cap\{\sum_{i\in A}x_i\le k-1/2\}$ realizes $H=\{A\}$.
+
+For the parity estimate, partition $2^{[d]}\setminus C$ into even-size
+and odd-size missing sets and omit the larger parity class (of size at
+least $\lceil(D-|C|)/2\rceil$). If $S(x)$ lies in the omitted class,
+it is missing so $S(x)\not\subseteq J$; removing any
+$i\in S(x)\setminus J$ produces a set $T$ of the opposite parity
+serving $x$. Hence
+$I(K)\le D-\lceil(D-|C|)/2\rceil=\lfloor(D+|C|)/2\rfloor$.
+
+Next suppose $A,B\in H$ are distinct and every cross pair $\{i,j\}$
+($i\in A\setminus B$, $j\in B\setminus A$) is present. Omit all $T$
+containing $A$ or $B$. Given $x\in K$: if $S$ contains neither $A$ nor $B$, take $T=S$. If $S$ contains only one of
+$A,B$, remove one element of that set outside $J$ as above. If $S$
+contains both $A$ and $B$: when $(A\cap B)\setminus J\ne\emptyset$,
+remove one element of $(A\cap B)\setminus J$; otherwise
+$A\cap B\subseteq J$, so there exist $i\in A\setminus J\subseteq A\setminus B$
+and $j\in B\setminus J\subseteq B\setminus A$, and removing the
+present pair $R=\{i,j\}$ gives $T=S\setminus\{i,j\}$ serving $x$ and
+containing neither $A$ nor $B$. Because $H$ is an antichain, $B$ is not
+among the supersets of $A$, so this saves strictly more than
+$2^{d-|A|}$. When $k\ge 3$ all pairs are present, and when $k=2$ with
+a unique missing pair $A$ and another $B\in H$, no cross pair can
+equal $A$; in both cases $|H|\ge 2$ implies $I(K)<D-2^{d-k}$.
+
+Now assume $H$ contains at least two missing pairs:
+\begin{itemize}
+\item \emph{Missing triangle} $\{1,2\},\{2,3\},\{1,3\}\in H$: omit
+  every $T$ with $|T\cap\{1,2,3\}|=2$ ($3\cdot 2^{d-3}=3D/8$ sets).
+  If $|S\cap\{1,2,3\}|=2$, that pair is missing, so removing one of
+  its two elements outside $J$ lowers the intersection size to $1$;
+  all other $S$ use $T=S$. Thus $I(K)\le 5D/8$.
+\item \emph{Adjacent missing pairs} $\{1,2\},\{1,3\}\in H$ with
+  $\{2,3\}\in C$: the unique cross pair $\{2,3\}$ is present, so the
+  two-set omission discards all $T$ containing $\{1,2\}$ or $\{1,3\}$,
+  saving $2^{d-2}+2^{d-2}-2^{d-3}=3D/8$ and giving $I(K)\le 5D/8$.
+\item \emph{Disjoint missing pairs} $\{1,2\},\{3,4\}\in H$ with all
+  four cross pairs present (if a cross pair is missing, it shares exactly one element with
+  $\{1,2\}$, and one of the first two cases applies): the two-set omission saves
+  $2^{d-2}+2^{d-2}-2^{d-4}=7D/16$, giving $I(K)\le 9D/16<5D/8$.
+\end{itemize}
+This proves~(2) and completes the equality characterization in~(1).
+Sharpness at $5D/8$ for $d\ge 3$ is attained by
+\[
+  \{x\in\R_{\ge 0}^3 : x_1+x_2\le 1,\ x_2+x_3\le 1,\ x_3+x_1\le 1\}
+  \times [0,1]^{d-3}.
+\]
+In the $3$-dimensional factor, the four present corners
+$\emptyset,\{1\},\{2\},\{3\}$ require four distinct sign sets, while
+$x=(1/2,1/2,1/2)$ has all three pair sums equal to $1$, so any $T$
+serving $x$ must meet all three pairs and hence have $|T|\ge 2$,
+forcing a fifth set; each $[0,1]$ factor doubles the count.
+
+\textbf{(3).} Assume that for every $A\in H$ there is $i\in A$ with no
+$B\in H$ satisfying $B\cap A=\{i\}$. (If $|H|\le k$, failure at some
+$A\in H$ would produce $|A|\ge k$ distinct sets $B_i\in H$ with
+$B_i\cap A=\{i\}$, all distinct from $A$, giving $|H|\ge k+1$.)
+At any $x\in K$, every $B\in H$ contained in $S=S(x)$ meets
+$S\setminus J$ because $J\in C$. Let $R\subseteq S\setminus J$ be an
+inclusion-minimal subset meeting every $B\in H$ contained in $S$. Then
+$T=S\setminus R$ contains no member of $H$, hence $T\in C$. If $R$
+contained some $A\in H$, then minimality of $R$ would provide for each
+$i\in A$ a member $B_i\in H$ with $B_i\cap R=\{i\}$, hence
+$B_i\cap A=\{i\}$, contradicting the hypothesis. Thus $R\in C$ too, so
+$T\in C$ serves $x$, giving $I(K)\le|C|$ and hence $I(K)=|C|$.
+
+\textbf{(4).} Fix $C$ downward closed containing $\emptyset$ and all
+singletons, and set $K_0=\conv\{1_S : S\in C\}$. Because $C$ is
+downward closed, $K_0=\conv(\bigcup_{S\in C}[0,1_S])$, which is
+downward closed (scaling coordinatewise inside convex combinations
+preserves membership in each box $[0,1_S]$). No absent binary corner
+$1_U$ ($U\notin C$) can belong to $K_0$ since $1_U$ is an extreme
+point of $[0,1]^d$. Moreover, every $x\in K_0$ is a convex combination
+of present corners, so $x=\lambda 1_S+(1-\lambda)x'$ with $S\in C$, $\lambda>0$ and $x'\in K_0$. If
+$1_S+\varepsilon v\in\intr(K_0)$, then $x+\lambda\varepsilon v\in\intr(K_0)$, so a light for
+$1_S$ also serves $x$. Hence $I(K_0)=|C|$, attaining the lower bound of Lemma~\ref{lem:ab-criterion}.
+
+For sufficiency, assume $[d]\setminus F\in C$ for every
+inclusion-maximal $F\in C$. Given any realization $K$ and any
+$x\in K$, extend $J=\{i : x_i=1\}\in C$ to a maximal member $F\in C$,
+and set $T=F\cap S(x)\in C$. Then
+$R=S(x)\setminus T=S(x)\setminus F\subseteq [d]\setminus F$ lies in
+$C$ by downward closure and is disjoint from $J$, so $T\in C$ serves $x$, giving
+$I(K)=|C|$.
+
+For necessity, suppose $J\in C$ is inclusion-maximal and
+$R=[d]\setminus J\notin C$. Put $\lambda=1-1/(2d)$,
+$x=1_J+\lambda 1_R$, and $K=\conv(K_0\cup[0,x])$. As the convex hull
+of two downward-closed sets, $K$ is downward closed, and its only
+binary corners are those of $K_0$ and $[0,x]$ (since every binary
+vector is extreme in $[0,1]^d$); the binary corners in $[0,x]$ are
+precisely $1_U$ with $U\subseteq J$, all in $C$, so $K$ has present
+corner family $C$. Suppose $T\in C$ serves $x$. Since $x_i=1$ on $J$,
+we must have $J\subseteq T$; maximality of $J$ in $C$ forces $T=J$.
+Now evaluate $1_R\cdot z$ on $K$: on every present corner $1_U$
+($U\in C$), $R\not\subseteq U$ gives $1_R\cdot 1_U\le |R|-1$, whereas
+on $[0,x]$ the maximum is $1_R\cdot x=\lambda|R|=|R|-|R|/(2d)>|R|-1$
+(as $|R|\le d$). Hence $a=(\lambda|R|)^{-1}1_R\in A_K$, and
+$a\cdot x_{[d]\setminus J}=a\cdot(\lambda 1_R)=1$, so
+$\gamma(x_{[d]\setminus J})=1$, contradicting~\eqref{eq:ab-serve}.
+So no member of $C$ serves $x$. By the proof of Lemma~\ref{lem:ab-criterion}, every family
+that serves all points of $K$ contains $C$, so it needs a further set, and $I(K)>|C|$.
+\end{proof}
+
+\section{Lifting from a projection}
+\label{sec:lifting}
+
+Let $K\subset\R^d$ be a convex body, $E\subset\R^d$ a subspace
+with $0<r=\dim E<d$, $\pi:\R^d\to\R^d/E$ the quotient map, $Q=\pi K$,
+and fix a linear splitting $\R^d\cong E\oplus(\R^d/E)$.
+
+\begin{lemma}[Uniform tilt]
+\label{lem:uniform-tilt}
+Let $A\subset E$ be a compact convex body of dimension $r$ satisfying
+\eqref{eq:normal-lift}, and let $X\subseteq\bd K$ be compact. Suppose
+$\{(u_i,v_i)\}_{i=1}^m$ is a finite list of directions in
+$E\oplus(\R^d/E)$ such that for every $x\in X$, choosing $a_x\in A$
+as in~\eqref{eq:normal-lift}, the pair $(a_x,\pi x)\in A\times Q$ is
+served in $A\times Q$ by some $(u_i,v_i)$, and the same holds for
+every limit point of $\{(a_x,\pi x) : x\in X\}$. Then
+$\{(u_i,\varepsilon v_i)\}_{i=1}^m$ illuminates $X$ in $K$ for all
+sufficiently small $\varepsilon>0$. In particular,
+$I(K)\le I(A\times Q)\le I(A)I(Q)$.
+\end{lemma}
+
+\begin{proof}
+Suppose to the contrary that there exist $\varepsilon_j\downarrow 0$
+and points $x_j\in X$ unserved by $\{(u_i,\varepsilon_j v_i)\}_{i=1}^m$.
+Set $a_j=a_{x_j}\in A$ as fixed in the hypothesis. By
+compactness of $X$ and $A$, pass to a subsequence with $x_j\to x\in X$
+and $a_j\to a\in A$. By hypothesis, some $(u_i,v_i)$ serves
+$(a,\pi x)$ in $A\times Q$, meaning $u_i$ serves $a$ in $A$ and $v_i$
+serves $\pi x$ in $Q$. Here $u_i$ or $v_i$ may be zero if $a$ or $\pi x$ is an
+interior point. By openness of entering $\intr(A)$, the same
+$u_i$ serves $a_j$ in $A$ for all sufficiently large $j$.
+
+Because $(u_i,\varepsilon_j v_i)$ fails to serve $x_j$ in $K$, there
+is a unit outward normal $n_j\in N_K(x_j)$ with
+$n_j(u_i,\varepsilon_j v_i)\ge 0$. By~\eqref{eq:normal-lift},
+$n_j|_E\in N_A(a_j)$, so $n_j(u_i,0)\le 0$ for all large $j$ (as $u_i$
+serves $a_j$ in $A$). Passing to a further subsequence, $n_j\to n$, a
+unit outward normal in $N_K(x)$. The inequalities
+$n_j(u_i,0)\le 0$ and $n_j(u_i,0)+\varepsilon_j n_j(0,v_i)\ge 0$ imply
+$n_j(0,v_i)\ge 0$ for all large $j$. In the limit they give $n(u_i,0)=0$ and
+$n(0,v_i)\ge 0$. Since $n_j|_E\in N_A(a_j)$, taking
+limits in the supporting inequalities yields $n|_E\in N_A(a)$. Because
+$u_i$ serves $a$ in $A$ and $n|_E(u_i)=0$, we must have $n|_E=0$.
+Hence $n$ descends to a nonzero outward supporting functional of $Q$
+at $\pi x$ with $n(0,v_i)\ge 0$, contradicting that $v_i$ serves
+$\pi x$ in $Q$.
+
+Applying this to $X=\bd K$ and an optimal illuminating list for
+$A\times Q$ gives $I(K)\le I(A\times Q)$. Taking all pairs
+$(u,v)\in \mathcal{D}_A\times \mathcal{D}_Q$ from illuminating lists for $A$ and $Q$ (and
+shortening steps so both components enter the respective interiors
+simultaneously) illuminates $A\times Q$, giving
+$I(A\times Q)\le I(A)I(Q)$.
+\end{proof}
+
+\begin{lemma}[One non-opposing direction and parallelotope rigidity]
+\label{lem:one-dir}
+Let $e\in\R^d\setminus\{0\}$ satisfy the condition
+\begin{equation}
+  \text{at no }x\in\bd K\text{ do two functionals in }N_K(x)
+  \text{ take strictly opposite signs on }e.
+  \label{eq:one-dir}
+\end{equation}
+Let $E=\R e$, $\pi:\R^d\to\R^d/E$, and $Q=\pi K$.
+\begin{enumerate}
+\item Condition~\eqref{eq:normal-lift} holds with $A=[0,e]\subset E$,
+  so $I(K)\le 2I(Q)$. Moreover, if $\mathcal{D}$ is a finite list of directions
+  serving $\pi X$ in $Q$ for a compact $X\subseteq\bd K$, then
+  $\{\pm e+\varepsilon\,\mathrm{lift}(v) : v\in \mathcal{D}\}$ illuminates $X$
+  in $K$ for all sufficiently small $\varepsilon>0$, where $\mathrm{lift}(v)=(0,v)$ in the
+  fixed splitting.
+\item If $Q$ is a $(d-1)$-dimensional parallelotope, then
+  $I(K)\le 2^d-1$ unless $K$ is itself a parallelotope.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) At any $x\in\bd K$, by~\eqref{eq:one-dir}, all functionals in
+$N_K(x)$ have the same weak sign on $e$ (all $\ge 0$, or all $\le 0$).
+Choosing $a_x=e$ in the former case and $a_x=0$ in the latter gives
+$n|_E\in N_{[0,e]}(a_x)$ for all $n\in N_K(x)$, establishing
+\eqref{eq:normal-lift}. Since $I([0,e])=2$, Lemma~\ref{lem:uniform-tilt}
+yields $I(K)\le 2I(Q)$, and for compact $X\subseteq\bd K$, every pair
+$(a_x,\pi x)$ and every limit point thereof lies in
+$\{0,e\}\times\pi X$, which is served in $[0,e]\times Q$ by
+$\{\pm e\}\times \mathcal{D}$.
+
+(2) Normalize $Q=[0,1]^{d-1}$ and write $K$ in coordinates
+$(y,t)\in\R^{d-1}\times\R$ with $e=(0,1)$. For each corner
+$q\in\{0,1\}^{d-1}$, the fiber $F_q=K\cap\pi^{-1}(q)$ is a closed interval
+in direction $e$ (possibly a single point).
+
+Suppose first that some corner fiber $F_q$ is illuminated by a single
+ambient direction $w$ (automatic if $F_q$ is a singleton, or if its
+two endpoints are illuminated by a common direction $w$, by
+convexity). Since the set of points illuminated by $w$ is open in
+$\bd K$, the unserved set $X\subseteq\bd K$ is compact and $\pi X$
+avoids $q$. Every point of $Q\setminus\{q\}$ is served in $Q$ by one
+of the $2^{d-1}-1$ inward sign vectors of the corners
+$q'\in\{0,1\}^{d-1}\setminus\{q\}$ (any coordinate $j$ with
+$y_j\in(0,1)$ allows either sign). Applying~(1) to $X$ yields a total
+of at most $1+2(2^{d-1}-1)=2^d-1$ directions illuminating $K$.
+
+Otherwise, every corner fiber $F_q$ is a nondegenerate segment whose
+endpoints $p,p'$ admit no common illuminating direction. Write
+$p'-p=\lambda_q e$ with $\lambda_q>0$. The open sets $U-p$ and $U-p'$
+are disjoint, since any common vector $v$ illuminates both $p$ and
+$p'$. Separating them yields a nonzero linear functional $\ell$ on
+$\R^d$ with $\ell(u-p)\ge\ell(u'-p')$ for all $u,u'\in U$, so
+$\ell(p')-\ell(p)\ge\max_K\ell-\min_K\ell$. Since $p,p'\in K$,
+equality holds, so $\ell$ attains its full width on $K$ between $p$
+and $p'$. Because $p'-p=\lambda_q e$ with $\lambda_q>0$, $\ell(e)>0$.
+Normalizing $\ell(e)=1$ writes $\ell(y,t)=t-\alpha(y)$ with $\alpha$
+linear on $\R^{d-1}$, confining $K$ to the slab
+\[
+  \alpha(y)+c \le t \le \alpha(y)+c+\lambda_q,
+\]
+where $\lambda_q$ is the $t$-length of the corner fiber $F_q$.
+Choosing $q$ to minimize $\lambda_q$ forces every corner fiber to have
+length at most $\lambda_q$, hence equal to $\lambda_q$, and to span
+the entire slab over its corner. By convexity, $K$ contains the entire
+sheared prism $\{(y,t) : y\in[0,1]^{d-1},\ \alpha(y)+c\le t\le\alpha(y)+c+\lambda_q\}$
+and is contained in it, so $K$ is a parallelotope.
+\end{proof}
+
+\begin{lemma}[Missing-corner orthant saving]
+\label{lem:orthant-saving}
+Let $B\subset\R^r$ ($r\ge 1$) be a compact convex body whose
+coordinate bounding box is $[0,1]^r$. Suppose that for every
+$x\in\bd B$, all nonzero functionals in $N_B(x)$ lie in a single
+closed orthant (which may depend on $x$). Then $I(B)\le 2^r$, with
+equality if and only if $B=[0,1]^r$.
+\end{lemma}
+
+\begin{proof}
+At any $x\in\bd B$, every vector in the open orthant opposite to the
+closed orthant containing $N_B(x)$ has strictly negative pairing with
+every nonzero $n\in N_B(x)$, hence illuminates $x$. Choosing one
+vector per open orthant gives $I(B)\le 2^r$. If $B\ne[0,1]^r$, some
+corner of $[0,1]^r$ is missing from $B$ by convexity; reflecting
+coordinates makes this the all-ones corner $(1,\dots,1)$ (requiring
+$r\ge 2$). Set $\delta=\min_{x\in B}\max_{1\le i\le r}(1-x_i)>0$ and
+pick $\varepsilon\in(0,\delta)$. Form a list of $2^r-1$ directions by
+omitting the negative open orthant $(-\infty,0)^r$, choosing for each
+$i\in[r]$ the direction $w^{(i)}$ with $w^{(i)}_i=\varepsilon$ and
+$w^{(i)}_j=-1$ for $j\ne i$, and choosing one arbitrary direction from
+each remaining open orthant. Every $x\in\bd B$ whose nonzero outward
+normals lie in any orthant other than $\R_{\ge 0}^r$ is illuminated by
+the chosen vector in its opposite orthant. If $N_B(x)\subseteq\R_{\ge 0}^r$,
+pick $i$ with $1-x_i\ge\delta$. If $w^{(i)}$ failed to illuminate $x$,
+some nonzero $n\in N_B(x)$ (all $n_j\ge 0$) would satisfy
+$\varepsilon n_i\ge\sum_{j\ne i}n_j$, forcing $n_i>0$. Taking $y\in B$
+with $y_i=1$ (possible since $[0,1]^r$ is the bounding box) gives
+$n\cdot(y-x)\le 0$, so
+\[
+  \delta n_i \le (1-x_i)n_i \le \sum_{j\ne i} n_j(x_j-y_j)
+  \le \sum_{j\ne i} n_j \le \varepsilon n_i,
+\]
+contradicting $\varepsilon<\delta$. Thus $I(B)\le 2^r-1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lifting}]
+The inequalities~\eqref{eq:lift-ineq} follow from
+Lemma~\ref{lem:uniform-tilt}. Assume $A$ and $Q$ satisfy the ordinary
+Hadwiger assertion. If $A$ is not a parallelotope, then
+$I(A)\le 2^r-1$, so $I(K)\le(2^r-1)2^{d-r}<2^d$ (and $K$ cannot be a
+parallelotope, which has $I=2^d$).
+
+Suppose now that $A$ is a parallelotope in $E$, with linearly
+independent edge directions $e_1,\dots,e_r$. At any point $a\in A$,
+no two outward normals in $N_A(a)$ take strictly opposite signs on any
+edge direction $e_i$; by~\eqref{eq:normal-lift}, each $e_1,\dots,e_r$
+satisfies~\eqref{eq:one-dir} on $K$. Moreover, quotienting $K$ by
+$\R e_1$ preserves~\eqref{eq:one-dir} for the images of
+$e_2,\dots,e_r$, because any outward normal of the quotient body pulls
+back to an outward normal at every point of its fiber. Starting from
+$Q$ and lifting one dimension at a time via Lemma~\ref{lem:one-dir},
+any strict saving $I<2^{\dim}$ persists at every subsequent step by
+Lemma~\ref{lem:one-dir}(1), while if the quotient at a step is a
+parallelotope, Lemma~\ref{lem:one-dir}(2) yields either a strict
+saving or a parallelotope at the next step. Thus $K$ satisfies the
+ordinary Hadwiger assertion.
+\end{proof}
+
+\begin{corollary}[Applications of Theorem~\ref{thm:lifting}]
+\label{cor:lift-apps}
+Let $K$, $E$, $r$, $\pi$ and $Q$ be as at the beginning of this section.
+\begin{enumerate}
+\item \emph{Minkowski sums:} If $K=A+B$ for a compact convex body
+  $A\subset E$ ($\dim A=\dim E=r$) and any compact convex set
+  $B\subset\R^d$ (with $\dim\pi B=d-r$), then~\eqref{eq:normal-lift} holds, so
+  $I(K)\le I(A\times\pi B)\le I(A)I(\pi B)$ and the ordinary Hadwiger
+  assertion for $A$ and $\pi B$ implies it for $K$.
+\item \emph{Non-opposing chords:} Condition~\eqref{eq:one-dir} holds
+  whenever every line parallel to $e$ meeting $K$ meets $K$ in a
+  nondegenerate segment (or, at a singleton intersection, has one of
+  its two rays in the closed tangent cone); for a polytope, a
+  nondegenerate chord through every vertex suffices. Consequently,
+  $d-2$ independent directions satisfying~\eqref{eq:one-dir} (or
+  chosen successively on quotients) imply the ordinary Hadwiger
+  assertion for $K$, by the iteration in the proof of Theorem~\ref{thm:lifting}, since
+  every $2$-dimensional body satisfies it (for $d=2$ this is the planar case itself).
+\item \emph{Tangential zonotope lifts:} If $m>r$ pairwise nonparallel
+  vectors $v_1,\dots,v_m$ spanning $E$ all satisfy~\eqref{eq:one-dir},
+  then~\eqref{eq:normal-lift} holds with the non-parallelotope
+  zonotope $A=\sum_{j=1}^m[0,v_j]$, giving $I(K)\le(2^r-1)I(Q)$ (and
+  in particular $I(K)<2^d$ whenever $I(Q)\le 2^{d-r}$).
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(1) Every $x\in\bd(A+B)$ writes as $x=a+b$ ($a\in A,b\in B$), and any
+$n\in N_{A+B}(x)$ maximizes separately on $A$ at $a$ and on $B$ at
+$b$, so $n|_E\in N_A(a)$.
+
+(2) If $x+\delta e\in K$ ($\delta>0$) then $n(e)\le 0$ for all
+$n\in N_K(x)$; if $x-\delta e\in K$ then $n(e)\ge 0$ for all
+$n\in N_K(x)$; the same holds if $\pm e$ lies in the closed tangent
+cone at $x$. Hence~\eqref{eq:one-dir} holds. For a polytope $K$, if
+some $x\in\bd K$ violated~\eqref{eq:one-dir} with $n_+,n_-\in N_K(x)$
+satisfying $n_+(e)>0>n_-(e)$, then picking any vertex $w$ of the
+minimal face of $K$ containing $x$ gives $N_K(x)\subseteq N_K(w)$, so
+$w$ would also violate~\eqref{eq:one-dir}; thus checking vertices
+suffices.
+
+The planar case is due to Levi \cite{L}. For completeness, we prove that every
+convex body $Q\subset\R^2$ satisfies the ordinary Hadwiger
+assertion ($I(Q)\le 4$, with equality iff $Q$ is a parallelogram, and
+$I(Q)=3$ otherwise). Fix $u_0\in\intr(Q)$. At each $x\in\bd Q$, the
+unit outward normals form a closed circular arc $A(x)\subset S^1$ of
+length strictly less than $\pi$ (each pairs strictly negatively with
+$u_0-x$). Any unit normal $n$ in the open interior of a nontrivial arc
+$A(x)$ is a positive linear combination of two linearly independent
+outward normals at $x$, hence exposes $x$ uniquely. The open interiors
+of nontrivial arcs are therefore pairwise disjoint on $S^1$, so at
+most countably many boundary points are nonsmooth. Because radial
+projection from $u_0$ identifies $\bd Q$ homeomorphically with $S^1$,
+the smooth boundary points are dense in $\bd Q$. Moreover, the
+supporting halfplanes at smooth points determine $Q$: for any
+$z\notin Q$, let $x\in\bd Q$ be the boundary point on $[u_0,z]$; unit
+normals along a sequence of smooth points tending to $x$ have a
+subsequential limit $n\in N_Q(x)$ satisfying $n(z-x)>0$, so a smooth
+supporting halfplane strictly separates $z$ from $Q$.
+
+By compactness of $Q$, the set $S_{\mathrm{sm}}\subseteq S^1$ of unit
+outward normals at smooth points cannot lie in any closed semicircle.
+By compactness of $S^1$ (indexing possible semicircle centers), a
+finite subset $F\subseteq S_{\mathrm{sm}}$ already lies in no closed
+semicircle; take $F$ inclusion-minimal. Consecutive circular gaps
+between points of $F$ are all $<\pi$, and any two adjacent gaps sum to
+at least $\pi$ (otherwise deleting their common point preserves the
+property). Summing adjacent gap pairs yields $4\pi\ge |F|\pi$, so
+$|F|=3$ or $|F|=4$ with $F$ consisting of two antipodal pairs
+$\{\pm n_1,\pm n_2\}$. In the latter case, if another smooth normal
+$n\in S_{\mathrm{sm}}\setminus F$ exists, it lies in one open gap
+between two adjacent elements of $F$, and $n$ together with the
+antipodes of that gap's endpoints has all three gaps $<\pi$; if no
+such $n$ exists, the smooth supporting halfplane description makes $Q$
+a parallelogram (which needs $4$ lights by pairwise antipodality of
+its four vertices). Otherwise we obtain three smooth normals
+$u_1,u_2,u_3\in S_{\mathrm{sm}}$ with all three gaps $<\pi$. None of
+$u_1,u_2,u_3$ can lie in the open interior of a nontrivial arc $A(x)$
+(since each $u_j$ supports $Q$ at a smooth point, contradicting unique
+exposure at a nonsmooth $x$). Every arc $A(x)$ ($x\in\bd Q$) is
+therefore contained in one of the three closed gaps between
+$u_1,u_2,u_3$, and the negatives of the three gap bisectors illuminate
+$Q$. Two directions never suffice, since a nonzero linear functional
+that is nonnegative on both attains its maximum over $Q$ at a point that neither serves.
+
+(3) Set $A=\sum_{j=1}^m[0,v_j]$. At any $x\in\bd K$, by
+\eqref{eq:one-dir}, for each $j\in[m]$ all functionals in $N_K(x)$
+have the same weak sign on $v_j$. Summing one witness $n^{(j)}\in N_K(x)$
+for each $j$ where a strict sign occurs gives a functional
+$n_0\in N_K(x)$ taking the exact same strict sign on every $v_j$ that
+ever takes a strict sign (take $n_0=0$ if none do). Maximizing $n_0$
+separately on each segment $[0,v_j]$ yields a point $a=\sum a_j\in A$
+satisfying~\eqref{eq:normal-lift}. Choosing a basis among
+$v_1,\dots,v_m$ expresses $A$ as the Minkowski sum of a parallelotope
+$P_0$ with another segment $[0,v_{r+1}]$ not parallel to any edge of
+$P_0$ (plus any remaining segments); normalizing the coordinate
+bounding box of $A$ in the basis of $P_0$ to $[0,1]^r$, every normal
+in $N_A(a)$ supports $P_0$ at its summand point and hence lies in a
+single closed orthant, while $A\ne[0,1]^r$ because $A$ has at least
+$m>r$ edge directions (for each $j\in[m]$, since the $v_k$ are
+pairwise nonparallel, a generic linear functional $\ell\in E^*$
+annihilating $v_j$ and nonzero on all $v_k$ for $k\ne j$ exposes an
+edge of $A$ parallel to $v_j$). Lemma~\ref{lem:orthant-saving} gives $I(A)\le 2^r-1$,
+and Theorem~\ref{thm:lifting} yields $I(K)\le(2^r-1)I(Q)$.
+\end{proof}
+
+\section{Projections that send vertices to vertices, and boxes over a base}
+\label{sec:binary}
+
+We begin with a known characterization of zonotopes (see Shephard
+\cite{Sh}), which we need for Theorem~\ref{thm:binary-fibers}(2). We include a proof.
+
+\begin{lemma}[Polytopes with centrally symmetric $2$-faces]
+\label{lem:zonotope}
+Let $Q\subset\R^k$ ($k\ge 1$) be a $k$-polytope all of whose $2$-faces
+are centrally symmetric (including $Q$ itself when $k=2$). Then $Q$ is
+a translate of a Minkowski sum $\sum_{j=1}^m[0,g_j]$ of segments,
+where the $g_j$ are pairwise nonparallel edge vectors of $Q$.
+\end{lemma}
+
+\begin{proof}
+For $k=1$, $Q$ is a segment. Assume $k\ge 2$. Fix an edge of $Q$ of
+displacement $e$, and project $Q$ along $\R e$. The chosen edge is a
+full fiber over a vertex of the projection (an exposing functional of
+the edge descends to the quotient and exposes that vertex). Over any
+projected edge adjacent to this vertex, the preimage in $Q$ is a
+$2$-face whose two sides over the endpoint vertices are opposite
+parallel sides, hence translates of each other by central symmetry of
+the $2$-face. By connectedness of the $1$-skeleton of the projected
+polytope, every vertex fiber over the projection is a translate of the
+same segment; in particular, every edge of $Q$ parallel to $e$ has
+displacement $\pm e$.
+
+Choose one vector $g_1,\dots,g_m$ per unoriented edge direction of
+$Q$. Off the finitely many hyperplanes $g_j^\perp\subset(\R^k)^*$, a
+linear functional $\ell$ exposes a unique vertex $v(\ell)$ of $Q$,
+locally constant on each chamber. Crossing a single wall $g_j^\perp$
+generically exposes an edge of displacement $\pm g_j$, because every
+edge in the maximizing face is parallel to $g_j$, so $\ell$ descends
+to the projection along $g_j$ and exposes a single projected vertex
+whose full fiber is a translate of $[0,g_j]$. Thus $v(\ell)$ jumps by
+$+g_j$ when $\ell(g_j)$ changes sign from negative to positive. The
+exposed-vertex map of the zonotope $Z=\sum_{j=1}^m[0,g_j]$ undergoes
+the exact same jumps across the exact same walls. Because any two
+generic functionals can be joined by a piecewise linear path crossing
+one wall at a time (avoiding the finitely many codimension-$\ge 2$
+intersections), $v(\ell)$ and the exposed-vertex map of $Z$ differ by
+a fixed translation vector $c$. Since every vertex of a polytope is
+exposed by a generic functional, $Q=c+Z$.
+\end{proof}
+
+\begin{lemma}[Normal-fan propagation without triangular $2$-faces]
+\label{lem:normal-fan}
+Let $K\subset\R^d$ be a $d$-polytope without triangular $2$-faces (including
+$K$ itself when $d=2$), let
+$\pi:\R^d\to\R^k$ ($1\le k<d$) be a projection with kernel $E$
+($r=d-k$), and $Q=\pi K$. Suppose every vertex of $K$ projects to a
+vertex of $Q$. Then:
+\begin{enumerate}
+\item $Q$ has no triangular $2$-faces (including $Q$ itself when $k=2$).
+\item All vertex fibers $F_q=\{x\in E : (q,x)\in K\}$
+  ($q\in\operatorname{vert}(Q)$) have the exact same normal fan and
+  the same direction space in $E$.
+\item If one vertex fiber $A$ has dimension $r$, then
+  \eqref{eq:normal-lift} holds for every $x\in\bd K$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Suppose $Q$ has a triangular $2$-face $T$ with vertices
+$q_1,q_2,q_3$, and let $H=\pi^{-1}(T)\cap K$ (a face of $K$). Every
+vertex of $H$ is a vertex of $K$, hence projects into $\{q_1,q_2,q_3\}$.
+Choose a generic $\lambda\in E^*$ having a unique maximizer $x_i$ on
+each $F_{q_i}$ ($i=1,2,3$). Because $q_1,q_2,q_3$ are affinely
+independent, there is an affine function $\alpha$ on $\R^k$ with
+$\alpha(q_i)=-\lambda(x_i)$ for $i=1,2,3$. The linear part of
+$\alpha(q)+\lambda(x)$ maximizes on $H$ precisely at
+$\conv\{(q_1,x_1),(q_2,x_2),(q_3,x_3)\}$, exposing a triangular
+$2$-face of $H$ and hence of $K$, impossible.
+
+(2) Let $[q_1,q_2]$ be an edge of $Q$, with preimage face
+$H=\pi^{-1}([q_1,q_2])\cap K=\conv(\{q_1\}\times F_{q_1}\cup\{q_2\}\times F_{q_2})$.
+No $\lambda\in E^*$ can expose a single point $x_1$ on $F_{q_1}$ and
+an edge $[y_1,y_2]$ on $F_{q_2}$: adding an affine function of $q$
+equalizing $\lambda(x_1)$ and $\lambda(y_1)=\lambda(y_2)$ would expose
+the triangle $\conv\{(q_1,x_1),(q_2,y_1),(q_2,y_2)\}$ in $H$. More
+generally, no $\lambda\in E^*$ can expose a single point $x_1$ on
+$F_{q_1}$ and any positive-dimensional face $G$ on $F_{q_2}$:
+perturbing $\lambda$ slightly in the direction of a functional on $E$
+exposing an edge of $G$ preserves the unique maximizer $x_1$ on
+$F_{q_1}$ and reduces to the forbidden point-plus-edge case.
+
+Consequently, the open sets
+$U_{F_q}=\{\lambda\in E^* : \lambda\text{ has a unique maximizer on }F_q\}$
+coincide for $q_1$ and $q_2$. For any polytope $F\subset E$ (even of
+dimension $<r$), $U_F$ is the disjoint union of the nonempty open
+convex cones $C_v^\circ=\{\lambda\in E^* : \lambda(v)>\lambda(w)\ \forall w\in\operatorname{vert}(F)\setminus\{v\}\}$,
+so the connected components of $U_F$ are precisely the cones
+$C_v^\circ$, whose closures are the vertex normal cones $N_F(v)$. Thus
+$F_{q_1}$ and $F_{q_2}$ have identical vertex normal cones (hence the
+same normal fan), and the common lineality space of those cones is the
+annihilator of their direction space, so their direction spaces
+coincide as well. Connectedness of the $1$-skeleton of $Q$ propagates
+both properties to all $q\in\operatorname{vert}(Q)$.
+
+(3) Assume $\dim A=r$ for one vertex fiber $A$, hence for all vertex
+fibers by~(2). Given $x\in\bd K$, choose a vertex $v=(q,y)$ of the
+minimal face of $K$ containing $x$. Then $N_K(x)\subseteq N_K(v)$,
+$q\in\operatorname{vert}(Q)$, and $y\in\operatorname{vert}(F_q)$.
+Every $n\in N_K(v)$ restricts to $n|_E\in N_{F_q}(y)$; by equality of
+normal fans, $N_{F_q}(y)=N_A(a)$ for the corresponding vertex
+$a\in\operatorname{vert}(A)$, establishing~\eqref{eq:normal-lift}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:binary-fibers}]
+\textbf{(1)} follows immediately from Lemma~\ref{lem:normal-fan} and
+Theorem~\ref{thm:lifting}.
+
+\textbf{(2)} Let the $k$ binary-valued affine functions serve as the
+coordinates of $\pi:\R^d\to\R^k$. Then
+$\pi(\operatorname{vert}(K))\subseteq\{0,1\}^k$, so every projected
+vertex of $K$ is extreme in $[0,1]^k$ and hence a vertex of $Q=\pi K$,
+and $\dim Q=k$ by linear independence of the linear parts. For $k=1$,
+$Q=[0,1]$ immediately. For $k\ge 2$, $Q$ has no triangular $2$-faces
+by Lemma~\ref{lem:normal-fan}(1). On any $2$-face $G$ of $Q$, choose
+two coordinate projections injective together on $\aff(G)$; their
+image is a convex polygon with vertices in $\{0,1\}^2$ and not a
+triangle, hence the full square $[0,1]^2$, so $G$ is a parallelogram.
+By Lemma~\ref{lem:zonotope}, $Q=c+\sum_{j=1}^m[0,g_j]$ for pairwise
+nonparallel edge vectors $g_j$. Since $\operatorname{vert}(Q)\subseteq\{0,1\}^k$,
+each $g_j$ has entries in $\{-1,0,1\}$, and because $\dim Q=k$, the
+coordinate width of $Q$ in each coordinate $i\in[k]$ equals $1$, so
+$\sum_{j=1}^m|(g_j)_i|=1$. Thus the nonempty supports of $g_1,\dots,g_m$
+partition $[k]$; spanning $\R^k$ forces $m=k$ with singleton supports,
+proving $Q=[0,1]^k$.
+
+Now assume merely that $Q=[0,1]^k$ and every vertex of $K$ projects to
+a corner. Fix a generic $\lambda\in E^*$ with unique maximizers
+$x(q)\in F_q$ on all corners $q\in\{0,1\}^k$, and write
+$s(q)=\lambda(x(q))$. On any coordinate $2$-face $S$ of $[0,1]^k$ with
+corners $q_{00},q_{10},q_{01},q_{11}$ ($q_{00}+q_{11}=q_{10}+q_{01}$),
+if $s(q_{00})+s(q_{11})\ne s(q_{10})+s(q_{01})$, then the four lifted
+points $(q,s(q))\in\aff(S)\times\R$ form a tetrahedron. An upper
+triangular facet of this tetrahedron is exposed by a linear form
+$(\beta,1)$ with positive coefficient on the height coordinate. On the
+preimage face $\pi^{-1}(S)\cap K$, the functional
+$(q,x)\mapsto\beta\cdot q+\lambda(x)$ achieves its maximum precisely
+on the convex hull of the three affinely independent points
+$(q,x(q))$ over that upper triangle, exposing a triangular $2$-face of
+$K$, impossible. Thus $s$ satisfies the identity
+$s(q_{00})+s(q_{11})=s(q_{10})+s(q_{01})$ on every coordinate square for all generic $\lambda$, and hence for every
+$\lambda\in E^*$ by density and continuity. Induction on Hamming
+weight shows that $s|_{\{0,1\}^k}$ extends to a unique affine function
+$\tilde{s}$ on $[0,1]^k$. For any $q\in[0,1]^k$: writing any
+$(q,x)\in K$ as a convex combination of vertices of $K$ gives
+$\lambda(x)\le\tilde{s}(q)$, while taking the same convex combination
+of corner maximizers $x(u)$ for any convex presentation
+$q=\sum_{u\in\{0,1\}^k} c_u u$ attains $\tilde{s}(q)$; hence
+$\max_{x\in F_q}\lambda(x)=\tilde{s}(q)$.
+
+The common direction space of the corner fibers must be all of $E$:
+otherwise a nonzero $\lambda\in E^*$ annihilating it satisfies
+$\max_{F_q}\lambda=\min_{F_q}\lambda=\tilde{s}(q)$ for every
+$q\in[0,1]^k$, confining $K$ to the hyperplane $\lambda(x)=\tilde{s}(q)$
+and contradicting $\dim K=d$. By~(1), the ordinary Hadwiger assertion
+on one corner fiber $A$ implies it for $K$. For $r=1$, $A$ is a
+segment (a $1$-box), and for $r=2$, either $A$ is a parallelogram (a
+$2$-box) or a non-parallelogram polygon (for which $I(A)=3$ gives
+$I(K)\le 3\cdot 2^{d-2}$); the box cases give $I(K)\le 3\cdot 2^{d-2}$
+unless $K$ is a parallelotope by~(3) below.
+
+\textbf{(3)} Let $Q\subset\R^k$ be any convex body and
+$K=\{(q,x)\in Q\times\R^r : 0\le x_i\le f_i(q)\ \forall i\}$ with
+affine $f_i\ge 0$ on $Q$, none identically zero. Then $f_i(q)>0$ for
+every $q\in\intr(Q)$ (if $f_i(q_0)=0$ at an interior point, $f_i\ge 0$
+on a ball forces $f_i\equiv 0$), so
+$\intr(K)=\{(q,x) : q\in\intr(Q),\ 0<x_i<f_i(q)\ \forall i\}$.
+
+Let $\mathcal{D}$ be any finite illuminating list for $Q$. For each $v\in \mathcal{D}$,
+let $I_+(v)=\{i\in[r] : df_i(v)>0\}$ (of size $a(v)$), and form
+$2^{r-a(v)}$ directions $(v,u)\in\R^k\times\R^r$ by fixing
+$u_i\in(0,df_i(v))$ for every $i\in I_+(v)$ and letting the remaining
+coordinates $i\notin I_+(v)$ range independently over two choices: one
+value $u_i>0$ and one value $u_i<df_i(v)$. Given any $(q,x)\in\bd K$:
+if $q\in\intr(Q)$, pick any $v\in \mathcal{D}$ (note $f_i(q)>0$ for all $i$); if
+$q\in\bd Q$, pick $v\in \mathcal{D}$ serving $q$ in $Q$. For any $i$ with
+$f_i(q)=0$, we have $q+tv\in\intr(Q)$ for small $t>0$, so
+$f_i(q+tv)=t\,df_i(v)>0$, forcing $i\in I_+(v)$; then
+$0<u_i<df_i(v)$ gives $0<x_i+tu_i<f_i(q+tv)$ for all $t>0$. For every
+$i$ with $f_i(q)>0$, at most one of $x_i=0$ and $x_i=f_i(q)$ holds, so
+selecting the matching choice of $u_i$ for each $i\notin I_+(v)$
+yields $(q,x)+t(v,u)\in\intr(K)$ for all sufficiently small $t>0$.
+This proves~\eqref{eq:affine-width-upper}.
+
+Now specialize to $Q=[0,1]^k$. At any corner $q\in\{0,1\}^k$, let
+$c=c(q)$ be the number of indices with $f_i(q)=0$; the fiber $F_q$ is
+a box with $2^{r-c}$ vertices $(q,x)$ (all vertices of $K$). A
+direction $(v,u)$ serving any vertex $(q,x)$ over $q$ must have $v$
+pointing strictly into $[0,1]^k$ at $q$ (hence cannot serve any vertex
+over a different corner $q'\ne q$). As above, $v$ automatically
+satisfies $df_i(v)>0$ on all $c$ vanished indices, so at most
+$a(v)-c\le a_*(q)-c$ of the $r-c$ nonvanishing indices satisfy
+$df_i(v)>0$. On each of the remaining $(r-c)-(a(v)-c)=r-a(v)$
+nonvanishing indices, $(v,u)$ can serve at most one of $x_i=0$ ($u_i>0$)
+or $x_i=f_i(q)$ ($u_i<df_i(v)$). Hence $(v,u)$ serves at most
+$2^{a_*(q)-c}$ of the $2^{r-c}$ vertices over $q$, requiring at least
+$2^{r-c}/2^{a_*(q)-c}=2^{r-a_*(q)}$ directions over $q$. Summing over
+$q\in\{0,1\}^k$ gives $I(K)\ge\sum_{q\in\{0,1\}^k}2^{r-a_*(q)}$. For the
+reverse inequality, let $\mathcal{D}=\{v(q) : q\in\{0,1\}^k\}$ where $v(q)$
+points strictly into $[0,1]^k$ at $q$ and realizes $a_*(q)$. Since $\mathcal{D}$
+illuminates $[0,1]^k$, \eqref{eq:affine-width-upper} gives the
+matching upper bound, establishing~\eqref{eq:box-exact}.
+
+If all $f_i$ are constant (and positive), $K$ is a parallelotope.
+Otherwise some $f_i$ is nonconstant affine on $[0,1]^k$, so at most
+half the corners ($2^{k-1}$) maximize $f_i$; at every other corner $q$,
+aiming toward an interior point of $[0,1]^k$ with larger $f_i$-value
+yields a strictly inward $v$ with $df_i(v)>0$, hence $a_*(q)\ge 1$.
+Thus~\eqref{eq:box-exact} gives
+$I(K)\le 2^{k-1}\cdot 2^r + 2^{k-1}\cdot 2^{r-1}=3\cdot 2^{d-2}$.
+Consequently, for an arbitrary base $Q$ satisfying the ordinary
+Hadwiger assertion: if $Q$ is not a parallelotope, then
+$I(K)\le 2^r I(Q)\le 2^r(2^k-1)<2^d$ (forcing $K$ not to be a
+parallelotope); if $Q$ is a parallelotope, normalizing $Q=[0,1]^k$
+gives $I(K)\le 3\cdot 2^{d-2}<2^d$ unless all $f_i$ are constant and
+$K$ is a parallelotope.
+
+Finally, if $K$ is a $d$-polytope without triangular $2$-faces
+projecting onto $[0,1]^k$ with every vertex over a corner and one
+corner fiber a parallelotope of dimension $r$, choose coordinates on
+$E$ making that fiber a coordinate box. By Lemma~\ref{lem:normal-fan}(2),
+every corner fiber is a coordinate box
+$\prod_{i=1}^r[g_i(q),h_i(q)]$ ($g_i(q)<h_i(q)$). By~(2), the support
+functions $h_i(q)$ and $-g_i(q)$ are affine on $[0,1]^k$, and for
+every $q\in[0,1]^k$ every support functional on $F_q$ matches that of
+the Minkowski average $\prod_{i=1}^r[g_i(q),h_i(q)]$, so
+$F_q=\prod_{i=1}^r[g_i(q),h_i(q)]$. Applying the affine shear
+$(q,x)\mapsto(q,x-g(q))$, $g=(g_1,\dots,g_r)$, puts $K$ in the exact form of~(3) with
+positive affine widths $f_i(q)=h_i(q)-g_i(q)$.
+\end{proof}
+
+\begin{corollary}[Iterated affine-interval bundles]
+\label{cor:bott}
+Let $K_0\subset\R^{k_0}$ be any convex body satisfying the ordinary
+Hadwiger assertion, and define $K_1,\dots,K_m$ recursively by
+\[
+  K_j = \{(y,t)\in K_{j-1}\times\R : 0\le t\le f_j(y)\}
+  \qquad (1\le j\le m),
+\]
+where each $f_j$ is an affine function nonnegative and not identically
+zero on $K_{j-1}$. Then $K_m$ satisfies the ordinary Hadwiger
+assertion.
+\end{corollary}
+
+\begin{proof}
+Induct on $j$ using Theorem~\ref{thm:binary-fibers}(3) with $r=1$ at
+each step.
+\end{proof}
+
+\section{Convex bodies with varying anti-blocking fibers}
+\label{sec:varying}
+
+In this section we prove Theorem~\ref{thm:varying-fibers}. Let
+$K\subset\R^k\times\R^r$ ($k,r\ge 1$) be a convex body with
+projection $Q=\pi K\subset\R^k$ such that every fiber
+$F_q=\{x\in\R^r : (q,x)\in K\}$ ($q\in Q$) lies in $\R_{\ge 0}^r$ and
+is coordinatewise downward closed. In particular, $(q,0)\in K$ for
+every $q\in Q$. Write $x_T$ for $x\in\R^r$ with entries outside
+$T\subseteq[r]$ set to zero, and $\mathbf{1}\in\R^r$ for the all-ones
+vector. For $x\in F_q$, say that $T\subseteq[r]$ is \emph{admissible}
+at $(q,x)$ if
+\begin{equation}
+  T\subseteq\{i\in[r] : x_i>0\} \qquad\text{and}\qquad
+  (1+s)(x-x_T)\in F_q \quad\text{for some }s>0.
+  \label{eq:var-admissible}
+\end{equation}
+Note that $T=\{i : x_i>0\}$ is always admissible (since $x-x_T=0\in F_q$),
+and when $\dim F_q=r$ and $F_q$ is normalized, \eqref{eq:var-admissible}
+coincides with~\eqref{eq:ab-serve}.
+
+\begin{lemma}[Interior fibers and varying-list lifting]
+\label{lem:var-lift}
+Let $X\subseteq K$ be compact. Suppose compact sets $Q_j\subseteq Q$
+($1\le j\le N$) cover $\pi X$, each $v_j\in\R^k\setminus\{0\}$ serves
+every point of $Q_j$ in $Q$, and $\mathcal{L}_j\subseteq 2^{[r]}$ are finite
+lists such that every $(q,x)\in X$ admits some $j$ with $q\in Q_j$
+and an admissible $T\in \mathcal{L}_j$. Then $X$ is illuminated in $K$ by at
+most $\sum_{j=1}^N |\mathcal{L}_j|$ directions. In particular, $I(K)\le 2^r I(Q)$.
+\end{lemma}
+
+\begin{proof}
+First, for every $z\in\intr(Q)$ there exists $w>0$ with
+$(z,w)\in\intr(K)$: fix $(q_0,x_0)\in\intr(K)$ (so $x_0>0$); if
+$z\ne q_0$, pick $q_1\in Q$ slightly beyond $z$ on the ray from $q_0$
+through $z$, so $z=(1-\lambda)q_0+\lambda q_1$ ($\lambda\in(0,1)$),
+and mix $(q_0,x_0)$ with $(q_1,0)\in K$ to obtain
+$(z,(1-\lambda)x_0)\in\intr(K)$. Second, $\intr(K)$ is downward closed
+on strictly positive fiber vectors: if $(z,w)\in\intr(K)$ and
+$0<w'\le w$, choose $\rho\in(0,\min_i w'_i)$ with
+$B((z,w),\rho)\subset\intr(K)$; for any $(z',y')\in B((z,w'),\rho)$
+we have $0<y'\le y'+(w-w')$ and $(z',y'+(w-w'))\in B((z,w),\rho)\subset K$,
+so $(z',y')\in K$ by fiberwise downward closure, proving
+$(z,w')\in\intr(K)$.
+
+Fix $j\in\{1,\dots,N\}$. For each $q\in Q_j$, choose $\tau>0$ with
+$q+\tau v_j\in\intr(Q)$, pick $(q+\tau v_j,w)\in\intr(K)$, and choose
+$\delta>0$ with $\tau\delta\mathbf{1}\le w$, so
+$(q+\tau v_j,\tau\delta\mathbf{1})\in\intr(K)$. By openness of
+$\intr(K)$ and downward closure on positive fiber vectors, the same
+step $(q'+\tau v_j,\tau\delta'\mathbf{1})\in\intr(K)$ holds for $q'$
+in a relative neighborhood of $q$ in $Q_j$ and all $\delta'\in(0,\delta]$.
+By compactness of $Q_j$, taking a finite subcover and setting
+$\delta_j=\min\delta>0$ ensures that for every $q\in Q_j$ there is
+$\tau>0$ with $(q+\tau v_j,\tau\delta_j\mathbf{1})\in\intr(K)$.
+
+Now fix $(q,x)\in X$ with witnesses $j$, $T\in \mathcal{L}_j$, $s>0$ for
+\eqref{eq:var-admissible}, and $\tau>0$ as above. Setting $y=x-x_T$,
+we have $(q,(1+s)y)\in K$. For any $b>0$ with $1-b-b/s>0$, the convex
+combination
+\[
+  \Bigl(1-b-\frac{b}{s}\Bigr)(q,x) + \frac{b}{s}\bigl(q,(1+s)y\bigr)
+  + b(q+\tau v_j,\tau\delta_j\mathbf{1})
+  = (q,x) + b\tau\Bigl(v_j,\ \delta_j\mathbf{1} - \frac{1+1/s}{\tau}x_T\Bigr)
+\]
+lies in $\intr(K)$ because the third point lies in $\intr(K)$ and
+$b>0$. Hence for any $M\ge\frac{1+1/s}{\tau}\max_i x_i$ (and
+$M>\max_j\delta_j$), choosing $b>0$ small enough that $1-b-b/s>0$ and
+$x_i+b\tau(\delta_j-M)>0$ for all $i\in T$ (possible since $x_i>0$ on
+$T$, and vacuous for $T=\emptyset$), the vector
+$(q,x)+b\tau(v_j,\delta_j\mathbf{1}-M 1_T)$ has strictly positive
+fiber entries and lies coordinatewise below the interior point above in
+the same fiber, hence belongs to $\intr(K)$.
+
+For fixed $M>\max_j\delta_j$, the set of points $(q',x')\in X$
+illuminated by $(v_j,\delta_j\mathbf{1}-M 1_T)$ is relatively open in
+$X$, and every such point has $x'_i>0$ on $T$ (since $\delta_j-M<0$
+and $x'_i+t(\delta_j-M)>0$). Moreover, illumination persists for any
+$M'\ge M$: shortening $t'\in(0,t]$ so $x'_i+t'(\delta_j-M')>0$ on $T$
+yields $(q',x')+t'(v_j,\delta_j\mathbf{1}-M' 1_T)\in\intr(K)$ by
+convexity and downward closure of $\intr(K)$. Covering the compact set
+$X$ by finitely many such open sets and taking the largest required
+$M$ yields at most $\sum_{j=1}^N |\mathcal{L}_j|$ directions illuminating $X$.
+
+Finally, let $\{v_1,\dots,v_m\}$ ($m=I(Q)$) be a minimum illuminating
+list for $Q$. Because the subset of $Q$ illuminated by each $v_j$ is
+relatively open in $Q$, regularity of the compact space $Q$ yields
+compact sets $Q_j\subseteq Q$, all of whose points are served by $v_j$, with
+$\bigcup_{j=1}^m Q_j=Q$. Taking $X=K$ and $\mathcal{L}_j=2^{[r]}$ gives
+$I(K)\le 2^r I(Q)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:varying-fibers}]
+\textbf{(1) and (2).} Lemma~\ref{lem:var-lift} proves the general
+lifting bound and $I(K)\le 2^r I(Q)$. For the missing-set example
+in~(2), let $A\subseteq[r]$ ($|A|=a\ge 2$) never form a
+present corner of any fiber $F_q$ in which all $i\in A$ have positive
+coordinate maximum $m_i(q)=\max_{y\in F_q}y_i>0$. Take $Q_j$ covering
+$Q$ as at the end of Lemma~\ref{lem:var-lift} and set
+$\mathcal{L}_j=\{T\subseteq[r] : A\not\subseteq T\}$ (size $2^r-2^{r-a}$). For
+any $(q,x)\in K$ with support $S=\{i : x_i>0\}$: if $A\not\subseteq S$,
+take $T=S\in \mathcal{L}_j$; if $A\subseteq S$, then $m_i(q)>0$ for all
+$i\in A$, and by hypothesis $\sum_{i\in A}m_i(q)e_i\notin F_q$, so
+some $i\in A$ satisfies $x_i<m_i(q)$. Since $m_i(q)e_i\in F_q$ by
+downward closure, taking $T=S\setminus\{i\}\in \mathcal{L}_j$ gives
+$x-x_T=x_i e_i$ and $(1+s)(x-x_T)=m_i(q)e_i\in F_q$ with
+$s=(m_i(q)-x_i)/x_i>0$, verifying~\eqref{eq:var-admissible}. Thus
+$I(K)\le (2^r-2^{r-a})I(Q)$. Sharpness holds on
+$Q\times\bigl([0,1]^r\cap\{\sum_{i\in A}x_i\le a-\tfrac{1}{2}\}\bigr)$
+with $Q=[0,1]^k$ by Theorem~\ref{thm:antiblocking}(1).
+
+Now assume $Q$ satisfies the ordinary Hadwiger assertion. If $Q$ is
+not a parallelotope, then $I(K)\le 2^r I(Q)\le 2^r(2^k-1)<2^{k+r}$,
+so $K$ is not a parallelotope either. Suppose now that $Q$ is a
+parallelotope; normalize $Q=[0,1]^k$.
+
+Fix any corner $q\in\{0,1\}^k$. The fiber $F_q$ is a face of $K$.
+Discard the coordinates identically zero on $F_q$, leaving $r'\le r$
+coordinates each positive at some point of $F_q$. Averaging such
+points yields $x^*\in F_q$ strictly positive on all $r'$ coordinates;
+downward closure puts $[0,x^*]\subseteq F_q$, so $\dim F_q=r'$ and
+$F_q$ is an anti-blocking body in $\R^{r'}$ (or a single point $z$ if
+$r'=0$, which is illuminated directly in $K$ by the single ambient
+direction $w-z$ for any $w\in\intr(K)$). When $r'\ge 1$, by
+Theorem~\ref{thm:antiblocking}(1), $F_q$ is illuminated within
+$\aff(F_q)$ by at most $2^{r'}\le 2^r$ directions, with equality
+$=2^r$ only when $r'=r$ and $F_q=\prod_{i=1}^r[0,l_i(q)]$
+($l_i(q)>0$), and any finite relative illuminating list $\{u_m\}$ for
+the face $F_q$ tilts to an ambient illuminating list for $F_q$ in $K$:
+fix $z\in F_q$ and $w\in\intr(K)$, and replace $u_m$ by
+$u_m+\varepsilon(w-z)$. If
+$p\in F_q$ has $y=p+tu_m\in\relint(F_q)$, then
+\[
+  p + t\bigl(u_m+\varepsilon(w-z)\bigr)
+  = (1-t\varepsilon)\Bigl(z + \frac{y-z}{1-t\varepsilon}\Bigr) + t\varepsilon w
+\]
+lies in $\intr(K)$ for all sufficiently small $\varepsilon>0$ (and on
+a relative neighborhood of $p$ in $F_q$), because, for fixed $t$, the point
+in the large parentheses lies in $\aff(F_q)$, depends continuously on $p$ and
+$\varepsilon$, and equals $y\in\relint(F_q)$ for $\varepsilon=0$. Compactness of
+$F_q$ yields a single working $\varepsilon>0$.
+
+If some corner fiber $F_q$ can be illuminated in $K$ by at most
+$2^r-1$ ambient directions, let $X\subseteq\bd K$ be the compact
+subset left unserved by those directions. Then $\pi X\subseteq Q\setminus\{q\}$.
+Because every point of $Q\setminus\{q\}$ is served in $Q=[0,1]^k$ by
+one of the $2^k-1$ inward sign directions of the remaining corners
+$q'\in\{0,1\}^k\setminus\{q\}$, covering $\pi X$ by $2^k-1$ compact
+sets $Q_{q'}\subseteq Q\setminus\{q\}$, where the sign direction of $q'$ serves every point
+of $Q_{q'}$, and applying
+Lemma~\ref{lem:var-lift} with $\mathcal{L}_{q'}=2^{[r]}$ gives
+$I(K)\le (2^r-1)+2^r(2^k-1)=2^{k+r}-1$.
+
+Hence $I(K)=2^{k+r}$ forces every corner fiber $F_q$ to be a full
+coordinate box $\prod_{i=1}^r[0,l_i(q)]$ ($l_i(q)>0$) whose $2^r$
+corners are pairwise \emph{incompatible} in $K$, that is, no direction serves two of
+them in $K$. (If one direction served two corners, then $2^r-1$ directions would serve all
+vertices of $F_q$, and hence all of $F_q$.) In particular, for each corner $q$ and
+index $i\in[r]$, $(q,0)$ and $(q,l_i(q)e_i)$ are incompatible in $K$,
+so $\intr(K)-(q,0)$ and $\intr(K)-(q,l_i(q)e_i)$ are disjoint.
+Separating them produces an affine function $h(q',x)$ on
+$\R^k\times\R^r$ attaining its minimum $0$ on $K$ at $(q,0)$ and its
+maximum $l_i(q)$ on $K$ at $(q,l_i(q)e_i)$ (scaled so its $x_i$-coefficient
+is $1$). For every $m\ne i$, let $c_m$ be the $x_m$-coefficient of
+$h$. Testing $h\ge 0$ at $(q,l_m(q)e_m)\in F_q$ gives $c_m\ge 0$, and
+testing $h\le l_i(q)$ at $(q,l_i(q)e_i+l_m(q)e_m)\in F_q$ gives
+$c_m\le 0$; hence $c_m=0$. Thus $h(q',x)=x_i+\alpha(q')$ with $\alpha$
+affine on $\R^k$, satisfying
+\[
+  0 \le x_i + \alpha(q') \le l_i(q) \qquad\text{for all }(q',x)\in K.
+\]
+Evaluating at $(q',0)\in K$ gives $\alpha(q')\ge 0$ for all $q'\in Q$,
+so $x_i\le l_i(q)$ throughout $K$. In particular $l_i(q')\le l_i(q)$
+for all corners $q,q'\in\{0,1\}^k$, so $l_i(q)=L_i$ is independent of
+$q$. Therefore $K\subseteq Q\times\prod_{i=1}^r[0,L_i]$; conversely,
+convexity of $K$ containing every corner box
+$\{q\}\times\prod_{i=1}^r[0,L_i]$ yields
+$K=Q\times\prod_{i=1}^r[0,L_i]$, which is a parallelotope.
+
+\textbf{(3).} Let $P=\{z\in\R^d : n_j\cdot z\le b_j,\ 1\le j\le m\}$
+be a $d$-polytope in irredundant facet form ($d\ge 2$), and suppose
+deleting one facet inequality, say $n_1\cdot z\le b_1$, leaves an
+unbounded polyhedron $P'$. Let $v\ne 0$ be a recession direction of
+$P'$, so $n_j\cdot v\le 0$ for all $j\ge 2$. Since $P$ is bounded,
+$n_1\cdot v>0$. For every $z\in P$, the ray $z+tv$ ($t\ge 0$)
+satisfies $n_j\cdot(z+tv)\le b_j$ for all $j\ge 2$ and meets the
+facet $G=P\cap\{n_1\cdot w=b_1\}$ at
+$t(z)=(b_1-n_1\cdot z)/(n_1\cdot v)\ge 0$. In affine coordinates
+$(q,x)\in\aff(G)\times\R$ where $G$ lies in $\{x=0\}$ and $-v$ is
+the $+x$-direction, $P$ projects onto $Q=G$ with every fiber
+$F_q=\{x\ge 0 : (q,x)\in P\}$ an interval $[0,h(q)]$ (downward closed
+in $\R_{\ge 0}$). Applying~(1) with $r=1$ shows that if the
+$(d-1)$-polytope $G$ satisfies the ordinary Hadwiger assertion, then
+so does $P$. Hence a least-dimensional polytope counterexample $P$
+must remain bounded upon deleting any single facet inequality.
+
+Dually, an irredundant facet system with $n_1\cdot z\le b_1$ deleted
+is unbounded if and only if there exists $v\ne 0$ with $n_j\cdot v\le 0$
+for all $j\ge 2$ (and necessarily $n_1\cdot v>0$ by boundedness of
+$P$), i.e., if and only if for some $v\ne0$ the open linear halfspace
+$\{u\in(\R^d)^* : u(v)>0\}$ contains $n_1$ and no other outward facet
+normal $n_j$. Since $P$ is bounded, every open linear halfspace contains at least one
+outward facet normal. Thus remaining bounded under every single-facet deletion is
+equivalent to every open linear halfspace containing at least two
+outward facet normals.
+\end{proof}
+
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{99}\raggedright
+\bibitem{AHZ} D. Aiger, S. Har-Peled and G. \v{Z}u\v{z}i\'c, \emph{Hadwiger's covering
+conjecture in three dimensions}, arXiv:2611.32334 (2026).
+\bibitem{Ba} D. Barg, \emph{The Hadwiger conjecture for unconditional convex bodies}, REU paper, University of Michigan (2016),
+\href{https://lsa.umich.edu/content/dam/math-assets/math-document/reu-documents/Barg-paper.pdf}{lsa.umich.edu}
+\bibitem{Bo} V. G. Boltyanski, \emph{The problem of illuminating the boundary of a convex body},
+Izv. Mold. Fil. Akad. Nauk SSSR (1960), no.~10 (76), 77--84 (in Russian).
+\bibitem{BM} V. Boltyanski and H. Martini, \emph{Covering belt bodies by smaller homothetical copies},
+Beitr. Algebra Geom. \textbf{42} (2001), no.~2, 313--324.
+\bibitem{Da} C. Davis, \emph{Strict illumination from a nearly cubical projection}, research version of
+December 14, 2026,
+\href{https://itsdavis.com/solved-conjectures/results/illumination-smooth-planar-products/cubical-projections/}{itsdavis.com}
+\bibitem{DG} L. Danzer and B. Gr\"unbaum, \emph{\"Uber zwei Probleme
+bez\"uglich konvexer K\"orper von P. Erd\H{o}s und von V. L. Klee},
+Math. Z. \textbf{79} (1962), 95--99.
+\bibitem{T} D. Goel, \emph{Every $d$-dimensional polytope with at most $d+2$ facet directions satisfies
+Hadwiger's (1957) illumination conjecture}, version 2, 2026,
+\href{https://doi.org/10.5281/zenodo.25733973}{doi:10.5281/zenodo.25733973}
+\bibitem{GM} I. Ts. Gohberg and A. S. Markus, \emph{A problem on covering of convex figures by similar figures},
+Izv. Mold. Fil. Akad. Nauk SSSR (1960), no.~10 (76), 87--90 (in Russian).
+\bibitem{Go} Y. Gorodzha, \emph{Fractional illumination and the optimal exponential rate in
+Hadwiger's covering conjecture}, arXiv:2609.23913v1 (2026).
+\bibitem{H} H. Hadwiger, \emph{Ungel\"oste Probleme, Nr. 20}, Elem. Math. \textbf{12} (1957), 121.
+\bibitem{Iv} I. Ivanov, \emph{Illuminating primitive polytopes}, arXiv:2607.08944v1 (2026).
+\bibitem{Ko} S. Korsky, \emph{Illuminating convex bodies with $O(d2^d)$ directions}, Hexagon 2612.07713v1 (2026).
+\bibitem{L} F. W. Levi, \emph{\"Uberdeckung eines Eibereiches durch Parallelverschiebung seines offenen Kerns},
+Arch. Math. (Basel) \textbf{6} (1955), 369--370.
+\bibitem{Pu} A. R. Pullagurla, \emph{Notes on Hadwiger's illumination problem}, preprint, 2026,
+\href{https://doi.org/10.5281/zenodo.24829822}{doi:10.5281/zenodo.24829822}
+\bibitem{S} A. Schejter, \emph{Illumination of finite boundary sets
+and convex bodies with prescribed cube corners}, Hexagon 2612.01032v1 (2026).
+\bibitem{Sh} G. C. Shephard, \emph{Polytopes with centrally symmetric faces},
+Canad. J. Math. \textbf{19} (1967), 1206--1213.
+\bibitem{SV} W. R. Sun and B.-H. Vritsiou, \emph{Illuminating $1$-unconditional convex bodies in $\mathbb{R}^3$ and
+$\mathbb{R}^4$, and certain cases in higher dimensions}, Canad. J. Math.,
+\href{https://doi.org/10.4153/S0008414X25101260}{doi:10.4153/S0008414X25101260}, arXiv:2407.11331.
+\bibitem{W} S. Wu, \emph{Five antipodal points and the illumination
+of a three-dimensional convex body}, arXiv:2612.08811v1 (2026).
+\end{thebibliography}
+
+\end{document}
